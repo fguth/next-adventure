@@ -9,7 +9,7 @@ Have time for a lap around Lakeside Loop before The Shatterer arrives? Check the
 Click the compass or press **Ctrl+Shift+A**. Search **126 illustrated adventures** by map, activity or goal. Scroll through the covers, use the side arrows or click a card for directions.
 
 - **Bosses** and **Events** cover 15 world bosses, map events, public instances and Convergences.
-- **Daily** shows ArenaNet's rotating public achievements. Tiers of the same fractal share a card. **Resets in** counts down to 00:00 UTC.
+- **Daily** puts unfinished Wizard's Vault objectives first when connected, followed by rotating public achievements. **Resets in** counts down to 00:00 UTC.
 - **Festivals** offers six seasonal guides year-round. When a festival is confirmed, its guide appears in **All** and its dailies appear under **Daily** and **Festivals**.
 - **Puzzles** and **Races** take you to jumping puzzles, roller beetle tracks and griffon courses.
 - **Mastery** and **Explore** offer mastery insights, vistas, caves and a route toward your skyscale.
@@ -24,6 +24,8 @@ By default the module pans and zooms the map for you. Click, drag or scroll to t
 
 ## Optional account information
 
-Public dailies, timers and waypoints work without an API key. Personal Wizard's Vault tasks stay in GW2. **Account** matches your expansions. Add **Unlocks** to check mounts and **Progression** to tailor achievement suggestions and collection tips.
+Public dailies, timers and waypoints work without an API key. **Account** matches your expansions. Add **Unlocks** to check mounts and **Progression** to tailor achievement suggestions and collection tips.
+
+With **Account** and **Progression**, select a Wizard's Vault card to see your progress and the Astral Acclaim reward. The guide checks for updates about every minute while open. A card disappears once ArenaNet reports the objective complete. Claim your rewards in GW2.
 
 [Source and setup guide](https://github.com/fguth/next-adventure) · [Report an issue](https://github.com/fguth/next-adventure/issues)

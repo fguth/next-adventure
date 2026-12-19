@@ -2,8 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Threading;
 using System.Threading.Tasks;
+using Blish_HUD;
 using Blish_HUD.Modules.Managers;
 using Gw2Sharp.WebApi.V2.Models;
 
@@ -15,6 +18,15 @@ namespace AdventureGuide
         private enum Access { None = 0, Account = 1, Unlocks = 2, Progression = 4 }
 
         private const string Local = "Local guide • Account access is optional";
+        private const string VaultPath = "/v2/account/wizardsvault/daily";
+        private static readonly Logger Log = Logger.GetLogger<AdventureAccount>();
+        private readonly VaultSync _vault;
+        private readonly HttpClient _vaultClient = new HttpClient(
+            new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
+        {
+            MaxResponseContentBufferSize = 128 * 1024,
+            Timeout = TimeSpan.FromSeconds(12)
+        };
         private readonly Gw2ApiManager _api;
         private readonly Stopwatch _clock = Stopwatch.StartNew();
         private TimeSpan _nextRead;
@@ -26,12 +38,16 @@ namespace AdventureGuide
         private AdventureProfile _current = new AdventureProfile();
 
         public AdventureProfile Profile => Volatile.Read(ref _tokenChanged) == 0 ? _current : new AdventureProfile();
+        internal WizardVault Vault => Volatile.Read(ref _tokenChanged) == 0 ? _vault.Current : null;
+        internal string VaultStatus => (_access & Access.Progression) != 0 && Volatile.Read(ref _tokenChanged) == 0
+            ? _vault.Status : "Wizard's Vault needs Account and Progression in Blish HUD.";
         public string Status { get; private set; } = Local;
         public int Revision { get; private set; }
 
         public AdventureAccount(Gw2ApiManager api)
         {
             _api = api;
+            _vault = new VaultSync(ReadVaultAsync);
             _api.SubtokenUpdated += TokenChanged;
         }
 
@@ -47,7 +63,7 @@ namespace AdventureGuide
             return access;
         }
 
-        public void Tick(bool visible)
+        public void Tick(bool visible, DateTimeOffset now)
         {
             if (_disposed) return;
             var access = Permissions();
@@ -59,6 +75,19 @@ namespace AdventureGuide
                 Status = access == Access.None ? Local : "Checking account progress…";
             }
             if (access == Access.None) return;
+            if ((access & Access.Progression) != 0)
+            {
+                bool ready = _vault.Current != null && !_vault.Failed;
+                bool failed = _vault.Failed;
+                if (_vault.Tick(visible, now))
+                {
+                    if (!ready && !_vault.Failed && _vault.Current != null)
+                        Log.Info("Wizard's Vault daily progress loaded and completion filter applied.");
+                    if (!failed && _vault.Failed)
+                        Log.Info("Wizard's Vault daily progress unavailable. Will retry while the guide is open.");
+                    Revision++;
+                }
+            }
 
             if (_pending != null)
             {
@@ -86,6 +115,34 @@ namespace AdventureGuide
             if (!visible || _clock.Elapsed < _nextRead) return;
             _cancel = new CancellationTokenSource(TimeSpan.FromSeconds(15));
             _pending = ReadAsync(access, _cancel.Token);
+        }
+
+        // Blish's Gw2Sharp version predates Wizard's Vault. Delegate only this endpoint
+        // through the module's managed client. The account key stays with Blish.
+        private async Task<WizardVault> ReadVaultAsync(DateTime day, CancellationToken cancel)
+        {
+            if ((Permissions() & Access.Progression) == 0 || Volatile.Read(ref _tokenChanged) != 0) return null;
+            var access = await _api.Gw2ApiClient.V2.CreateSubtoken
+                .WithPermissions(new[] { TokenPermission.Account, TokenPermission.Progression })
+                .WithUrls(new[] { VaultPath })
+                .Expires(DateTimeOffset.UtcNow.AddMinutes(2))
+                .GetAsync(cancel).ConfigureAwait(false);
+            cancel.ThrowIfCancellationRequested();
+            if (string.IsNullOrEmpty(access?.Subtoken) || Volatile.Read(ref _tokenChanged) != 0) return null;
+
+            using var request = new HttpRequestMessage(HttpMethod.Get, "https://api.guildwars2.com" + VaultPath + "?lang=en");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", access.Subtoken);
+            request.Headers.UserAgent.ParseAdd("NextAdventure/1.2 (+https://github.com/fguth/next-adventure)");
+            using var response = await _vaultClient.SendAsync(request, cancel).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                Log.Debug($"Wizard's Vault daily request returned HTTP {(int)response.StatusCode}.");
+                return null;
+            }
+            if (response.Headers.Date is DateTimeOffset served && served.UtcDateTime.Date != day) return null;
+            var body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            cancel.ThrowIfCancellationRequested();
+            return WizardVault.Read(body, day);
         }
 
         private static string Describe(AdventureProfile profile)
@@ -144,6 +201,7 @@ namespace AdventureGuide
 
         private void Reset()
         {
+            _vault.Reset();
             _cancel?.Cancel();
             _cancel?.Dispose();
             _cancel = null;
@@ -159,6 +217,7 @@ namespace AdventureGuide
             _disposed = true;
             _api.SubtokenUpdated -= TokenChanged;
             Reset();
+            _vaultClient.Dispose();
         }
     }
 }

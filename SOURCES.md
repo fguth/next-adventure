@@ -1,6 +1,6 @@
 # Quoxdoo's Next Adventure data notes
 
-Version **1.1.0** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
+Version **1.2.0** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes public daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
 
 | Data | Source and behavior |
 | --- | --- |
@@ -8,9 +8,10 @@ Version **1.1.0** bundles 126 activities, their directions and starting waypoint
 | [Expansion and Living World routes](METAS.md) | 74 additions include 49 timed activities and 25 that depend on map progress. Public instances and Convergences use the entrance map. |
 | [Start times](TIMERS.md) | The [GW2 Wiki timer data](https://wiki.guildwars2.com/wiki/Widget:Event_timer/data.json?action=raw) can refresh 68 schedules, covering 15 bosses and 53 other activities. Bundled times cover missing or unrecognized entries. |
 | [Daily achievements](DAILY.md) | ArenaNet supplies the rotating public categories and English objectives. Daily cards expire at 00:00 UTC. Fractal tiers for one encounter share a card. |
+| [Wizard's Vault](DAILY.md#personal-wizards-vault-objectives) | With Account and Progression, unfinished daily objectives lead the row. The guide checks once when authorized, then about every minute while open. |
 | [Festivals](FESTIVALS.md) | The six festival guides stay available year-round. A confirmed festival also appears in **All**. Its public dailies appear in **Daily** and **Festivals**. |
 
-[AdventureFeed.cs](AdventureFeed.cs) reads public data without an API key. [AdventureLive.cs](AdventureLive.cs) schedules requests and retries. [AdventureRotation.cs](AdventureRotation.cs) keeps same-day results through a failed refresh and discards expired dailies. These reads use no personal Wizard's Vault data or additional permissions.
+[AdventureFeed.cs](AdventureFeed.cs) reads public data without an API key. [AdventureLive.cs](AdventureLive.cs) schedules requests and retries. [AdventureRotation.cs](AdventureRotation.cs) keeps same-day results through a failed refresh and discards expired dailies.
 
 ## Cover art
 
@@ -43,6 +44,10 @@ Zoom stays fixed during the pan. If the starting view is wider than 0.72, [wheel
 ## Account personalization
 
 [Account achievements](https://wiki.guildwars2.com/wiki/API:2/account/achievements) supply achievement flags and progress counts for one-time goals and collection tips. The module keeps the current snapshot in memory. Repeatable events use the published schedule.
+
+For [Wizard's Vault dailies](https://wiki.guildwars2.com/wiki/API%3A2/account/wizardsvault/daily), the module uses [Blish HUD's managed client](https://blishhud.com/docs/modules/guides/gw2api/) to request a [short-lived subtoken](https://wiki.guildwars2.com/wiki/API%3A2/createsubtoken) with Account and Progression restricted to `/v2/account/wizardsvault/daily`. It sends the subtoken only to ArenaNet. The module never requests the player's original key or writes personal objectives to disk.
+
+[WizardVault.cs](WizardVault.cs) filters each objective by its own progress and claim state. An objective is complete when `progress_current` reaches `progress_complete` or `claimed` is true. The daily chest has a separate target. Vault completion leaves the public rotation unchanged.
 
 ## Times and routes
 

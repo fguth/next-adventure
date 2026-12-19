@@ -15,6 +15,7 @@ namespace AdventureGuide
         public readonly string Cover;
         public readonly string Group;
         public readonly string More;
+        public readonly string Progress, Detail;
         // Center the portrait crop on the subject within each wide illustration.
         public int FocusPercent => Id switch
         {
@@ -40,12 +41,14 @@ namespace AdventureGuide
         public Activity(string id, string title, string category, int minutes,
             int mapId, string map, string waypoint, string hint,
             int achievement = 0, int target = 1, string expansion = null, string mount = null, int[] starts = null,
-            string cover = null, string group = null, string more = null)
+            string cover = null, string group = null, string more = null, string progress = null, string detail = null)
         {
             Id = id;
             Cover = $"covers/{cover ?? id}.jpg";
             Group = group;
             More = more;
+            Progress = progress;
+            Detail = detail;
             Title = title;
             Category = category;
             Minutes = minutes;

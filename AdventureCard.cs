@@ -101,6 +101,7 @@ namespace AdventureGuide
                 _crop = new Rectangle(left, 0, w, _cover.Height);
             }
             _category = (activity.Group ?? activity.Category).ToUpperInvariant();
+            if (activity.Progress != null) _category += "  •  " + activity.Progress;
             _daily = activity.Category == Activity.Daily;
             _timing = item.Metric ?? (activity.Category == AdventureCatalog.Meta ? activity.UnscheduledStart : null);
             _countdown = null;

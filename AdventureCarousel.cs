@@ -76,18 +76,18 @@ namespace AdventureGuide
         internal const int MaxVisible = AdventureCarousel.Capacity + 2;
         internal const int DurationMs = 205;
         private const int Extra = FocusWidth - Width;
-        private readonly float[] _from = new float[AdventureCatalog.All.Length];
-        private readonly float[] _weight = new float[AdventureCatalog.All.Length];
-        private readonly float[] _center = new float[AdventureCatalog.All.Length];
+        private float[] _from = Array.Empty<float>();
+        private float[] _weight = Array.Empty<float>();
+        private float[] _center = Array.Empty<float>();
         private double _start, _end, _velocity, _slope, _duration;
-        private int _selected;
+        private int _selected, _count;
         public double Left { get; private set; }
         public float Weight(int index) => _weight[index];
         public float CenterX(int index) => _center[index];
         public float HalfWidth(int index) => (Width + _weight[index] * Extra) / 2;
         public float HalfHeight(int index) => HalfWidth(index) * 1.5f;
         public bool Targets(AdventureCarousel carousel) =>
-            _selected == carousel.Selected && _end == carousel.First;
+            _count == carousel.Count && _selected == carousel.Selected && _end == carousel.First;
 
         // A rapidly retargeted slide may still have some of its extra
         // width on an outgoing card. Clip by actual edges, not slot number.
@@ -111,10 +111,22 @@ namespace AdventureGuide
 
         internal void Target(AdventureCarousel carousel, bool animate)
         {
+            // Live rotations can extend the row even when focus hasn't moved.
+            // Keep the painted weights and start newly added covers at normal size.
+            bool grew = carousel.Count > _count;
+            if (carousel.Count > _weight.Length)
+            {
+                int capacity = Math.Max(carousel.Count, _weight.Length * 2);
+                Array.Resize(ref _from, capacity);
+                Array.Resize(ref _weight, capacity);
+                Array.Resize(ref _center, capacity);
+            }
+            if (grew) Array.Clear(_weight, _count, carousel.Count - _count);
+            _count = carousel.Count;
             _start = Left;
             _end = carousel.First;
             _selected = carousel.Selected;
-            Array.Copy(_weight, _from, _weight.Length);
+            Array.Copy(_weight, _from, _count);
             double travel = _end - _start;
             // Begin on the first frame and carry speed through repeated
             // steps. Shorten a reversal when there's little left to undo.
@@ -122,6 +134,7 @@ namespace AdventureGuide
             _slope = travel == 0 ? .7 : travel * _velocity > 0
                 ? Math.Min(2, _velocity * _duration / travel) : .32;
             if (!animate) Advance(_duration);
+            else if (grew) Advance(0); // Arrange can run before the next update.
         }
 
         internal bool Advance(double milliseconds)
@@ -137,7 +150,7 @@ namespace AdventureGuide
             _velocity = (_end - _start) * speed / _duration;
             Left = t == 1 ? _end : _start + (_end - _start) * blend;
             double x = -Left * (Width + Gap);
-            for (int i = 0; i < _weight.Length; i++)
+            for (int i = 0; i < _count; i++)
             {
                 _weight[i] = (float)(_from[i] * (1 - blend) + (i == _selected ? blend : 0));
                 _center[i] = (float)(x + HalfWidth(i));

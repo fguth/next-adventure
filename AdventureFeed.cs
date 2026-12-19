@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace AdventureGuide
 {
-    // Public data only. Account data stays on the permissions-scoped Blish client.
+    // Public data only. Vault requests use a separate client and never reach the wiki.
     internal sealed class AdventureFeed : IDisposable
     {
         private const string Api = "https://api.guildwars2.com/v2/";
@@ -20,7 +20,7 @@ namespace AdventureGuide
                 Timeout = TimeSpan.FromSeconds(12),
                 MaxResponseContentBufferSize = 1024 * 1024
             };
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("NextAdventure/1.1 (+https://github.com/fguth/next-adventure)");
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("NextAdventure/1.2 (+https://github.com/fguth/next-adventure)");
         }
 
         private async Task<string> Read(string url, CancellationToken token, DateTime? day = null)

@@ -1,8 +1,8 @@
-## Quoxdoo's Next Adventure 1.1.0
+## Quoxdoo's Next Adventure 1.2.0
 
-- Browse 126 bundled activities, including all 15 world bosses on ArenaNet's roster. The 74 new event routes cover 49 timed starts and 25 activities that depend on map progress.
-- **Daily** brings in ArenaNet's rotating public achievements. Fractal tiers share a card, and the countdown shows how long remains until 00:00 UTC.
-- **Festivals** keeps six seasonal guides available year-round. When a festival is confirmed, its dailies appear in both tabs.
-- All 68 schedules can refresh from the GW2 Wiki. Built-in times keep countdowns running offline.
+- **Daily** now puts your unfinished Wizard's Vault objectives first. Select a card to see progress and Astral Acclaim. Hover over the tab to check the current status.
+- Completed objectives disappear once ArenaNet reports completion, even before you claim the reward. Claim rewards in GW2.
+- The guide refreshes personal objectives about every minute while open. Public dailies remain available after you finish your Vault objectives.
+- Fixed a scrolling issue near the end of long rows of adventures.
 
-Click the compass or press **Ctrl+Shift+A** to begin. No new permissions are required. Personal Wizard's Vault tasks stay in GW2.
+Vault dailies use the existing optional **Account** and **Progression** permissions in Blish HUD. Public dailies still work without an API key.

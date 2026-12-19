@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <Compile Include="../WizardVault.cs;../VaultGuide.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../AdventureRotation.cs;../AdventureTimers.cs;../AdventureFeed.cs;../WorldBosses.cs;../ExpansionMetas.cs;../Festivals.cs;../DailyRoutes.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../MapMotion.cs" Link="MapMotion.cs" />
     <Compile Include="../AdventureDetails.cs" Link="AdventureDetails.cs" />

@@ -5,7 +5,12 @@ using FieldUi;
 
 PlannerTests.Run();
 LiveTests.Run();
-if (args.Contains("--live")) await LiveTests.CheckPublicFeeds();
+VaultTests.Run();
+if (args.Contains("--live"))
+{
+    await LiveTests.CheckPublicFeeds();
+    await VaultTests.CheckPublicDefinitions();
+}
 CarouselTests.Run();
 WaypointTests.Run();
 MapMotionTests.Run();

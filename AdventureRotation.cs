@@ -104,7 +104,7 @@ namespace AdventureGuide
             return result;
         }
 
-        private static string Clean(JToken token)
+        internal static string Clean(JToken token)
         {
             var text = (string)token ?? "";
             if (text.Length > 1500) return "";
@@ -120,7 +120,7 @@ namespace AdventureGuide
         }
 
         // The footer has room for three short rows. Keep long text in the tooltip.
-        private static string Steps(string text, string second)
+        internal static string Steps(string text, string second)
         {
             var lines = new List<string>();
             foreach (var paragraph in new[] { text, second })

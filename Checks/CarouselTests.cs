@@ -75,7 +75,46 @@ namespace AdventureGuide
             Require(cards.Count == 0 && cards.Selected == -1 && cards.First == 0 &&
                 !cards.CanGoBack && !cards.CanGoForward, "Clear search state");
             CheckMotion();
+            CheckLiveGrowth();
             CheckDetails();
+        }
+
+        private static void CheckLiveGrowth()
+        {
+            var cards = new AdventureCarousel();
+            var motion = new AdventureMotion();
+            int bundled = AdventureCatalog.All.Length, expanded = bundled + 200;
+            cards.Refresh(bundled, bundled - 3);
+            motion.Target(cards, false);
+            cards.Step(1);
+            motion.Target(cards, true);
+            Require(motion.Advance(50), "Start a slide near the end of the bundled row");
+            int first = cards.First;
+            float focus = motion.Weight(cards.Selected);
+            double left = motion.Left;
+
+            cards.Refresh(expanded, cards.Selected);
+            Require(cards.First == first && !motion.Targets(cards),
+                "Refresh the layout for new cards even when the target stays put");
+            motion.Target(cards, true);
+            int last = expanded - 1;
+            Require(motion.Left == left && motion.Weight(cards.Selected) == focus &&
+                motion.CenterX(last) > AdventureMotion.Rail && motion.Weight(last) == 0,
+                "Preserve the painted slide and lay out appended cards before the next frame");
+            cards.Select(last);
+            motion.Target(cards, true);
+            motion.Advance(400);
+            motion.VisibleRange(expanded, out int start, out int end);
+            Require(start == expanded - AdventureCarousel.Capacity && end == expanded &&
+                motion.Hit(expanded, motion.CenterX(last), AdventureMotion.FocusHeight / 2) == last &&
+                motion.Weight(last) == 1, "Reach and select the last live card");
+
+            cards.Refresh(bundled, 0);
+            motion.Target(cards, false);
+            cards.Refresh(expanded, 0);
+            motion.Target(cards, true);
+            Require(motion.Weight(last) == 0 && motion.Weight(0) == 1,
+                "A returning row must not inherit focus from removed cards");
         }
 
         private static void CheckDetails()

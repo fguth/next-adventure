@@ -2,7 +2,7 @@
   "manifest_version": 1,
   "name": "Quoxdoo's Next Adventure",
   "namespace": "fguth.adventureguide",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "package": "AdventureGuide.dll",
   "description": "Find world bosses, expansion metas, festivals and today's rotating adventures with countdowns, directions and waypoints.",
   "contributors": [
@@ -16,7 +16,7 @@
   "api_permissions": {
     "account": {
       "optional": true,
-      "details": "Match suggestions to the expansions on your account."
+      "details": "Match your expansions and, with Progression, show your Wizard's Vault dailies."
     },
     "unlocks": {
       "optional": true,
@@ -24,7 +24,7 @@
     },
     "progression": {
       "optional": true,
-      "details": "Tailor suggestions and collection tips to your achievement progress."
+      "details": "Show unfinished Wizard's Vault dailies and tailor tips to your achievement progress."
     }
   },
   "url": "https://blishhud.com/modules/?module=fguth.adventureguide"

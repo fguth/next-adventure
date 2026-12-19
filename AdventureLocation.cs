@@ -18,7 +18,7 @@ namespace AdventureGuide
             set
             {
                 _activity = value;
-                _duration = value?.Minutes > 0 ? value.Duration.Substring(1) : value?.Duration;
+                _duration = value?.Minutes > 0 ? value.Duration.Substring(1) : value?.Detail ?? value?.Duration;
             }
         }
 

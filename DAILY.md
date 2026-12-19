@@ -1,10 +1,22 @@
 # Daily achievements and starting points
 
-**Daily** uses ArenaNet's public achievement rotation. The module reads the [Daily group](https://api.guildwars2.com/v2/achievements/groups/18DB115A-8637-4290-A636-821362A3C4A8), the current [achievement categories](https://api.guildwars2.com/v2/achievements/categories?ids=88,221,238,243,321,330,475&v=latest&lang=en) and the English [achievement details](https://api.guildwars2.com/v2/achievements?ids=4478,1262&lang=en). It needs no API key and skips the Wizard's Vault category. Personal objectives and completion checks stay in the game.
+**Daily** puts your unfinished Wizard's Vault objectives at the start of the row, followed by ArenaNet's rotating public achievements. **Resets in** counts down to 00:00 UTC.
+
+## Personal Wizard's Vault objectives
+
+Grant **Account** and **Progression** to Quoxdoo's Next Adventure in Blish HUD. Hover over **Daily** to see how many objectives remain. Select a Vault card to see your progress and how much Astral Acclaim it awards.
+
+[WizardVault.cs](WizardVault.cs) uses [your daily objectives](https://wiki.guildwars2.com/wiki/API%3A2/account/wizardsvault/daily). A card disappears when you reach its target or claim its reward. Even after you unlock the daily chest, any unfinished objectives remain visible. Claim rewards in GW2. Weekly and special objectives stay in the game.
+
+The guide checks once when authorized, then about every minute while open. ArenaNet's data can lag behind the game. During an outage, the guide keeps the last successful results in memory and retries after two minutes. It clears those results at UTC reset and when your Blish HUD authorization changes.
+
+## Public achievements
+
+The module reads the [Daily group](https://api.guildwars2.com/v2/achievements/groups/18DB115A-8637-4290-A636-821362A3C4A8), the current [achievement categories](https://api.guildwars2.com/v2/achievements/categories?ids=88,221,238,243,321,330,475&v=latest&lang=en) and the English [achievement details](https://api.guildwars2.com/v2/achievements?ids=4478,1262&lang=en). These cards require no API key and remain available regardless of your Vault progress.
 
 [AdventureRotation.cs](AdventureRotation.cs) mixes categories across the row. Multiple tiers of the same fractal share one card. Recommended fractal scales stay separate. When a [festival](FESTIVALS.md) is confirmed, its dailies appear in **Daily** and **Festivals**. Hover over the map name to read a longer objective.
 
-**Resets in** counts down to 00:00 UTC. The module reads the public rotation at startup and normally checks every 30 minutes while open. If a refresh fails, matching results for the same day and festival remain available. At reset the old cards expire. The next refresh runs while the window is open or when you reopen it.
+The module reads the public rotation at startup and normally checks every 30 minutes while open. If a refresh fails, matching results for the same day and festival remain available. At reset the old cards expire. The next refresh runs while the window is open or when you reopen it.
 
 ## How a destination is chosen
 
@@ -15,8 +27,15 @@
 - [Season 3](https://wiki.guildwars2.com/wiki/Daily_Living_World_Season_3), [Season 4](https://wiki.guildwars2.com/wiki/Daily_Living_World_Season_4) and [Icebrood Saga](https://wiki.guildwars2.com/wiki/Daily_Icebrood_Saga) objectives sometimes omit their location. The other tasks in that day's category can identify the map. End of Dragons objectives can span several maps, so the guide matches each separately.
 - If no useful starting point is known, the guide hides **Show on map** and the copy link.
 
+## Verify the Vault in game
+
+1. Compare **Daily** with the in-game Vault. Check a partially finished objective's count and Astral Acclaim.
+2. Finish an objective and leave its reward unclaimed. After the API updates, check that its card disappears and you can still claim the reward in GW2.
+3. Check that the remaining objectives stay visible after you earn the daily chest. Once all are complete, the row should start with public achievements.
+4. With either permission unavailable, check that only public cards appear. When switching accounts, verify the previous account's cards disappear.
+
 ## Updating the data
 
-Use the optional `--live` check to list today's cards by category. Compare each new destination against the [English map directory](https://api.guildwars2.com/v2/maps?lang=en).
+Use the optional `--live` check to list today's public cards by category. It also checks the [Vault objective definitions](https://api.guildwars2.com/v2/wizardsvault/objectives?ids=all&lang=en) using simulated progress. It never needs an account key. Compare each new destination against the [English map directory](https://api.guildwars2.com/v2/maps?lang=en).
 
 The offline table uses ArenaNet's Tyria [floor 1](https://api.guildwars2.com/v2/continents/1/floors/1), [floor 38](https://api.guildwars2.com/v2/continents/1/floors/38), [floor 46](https://api.guildwars2.com/v2/continents/1/floors/46) and [floor 49](https://api.guildwars2.com/v2/continents/1/floors/49). Check the point type, ID, English name and coordinates within the correct map. The shared waypoint code derives a chat link from the point ID. The first entry for each map is its default.

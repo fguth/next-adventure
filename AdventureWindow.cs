@@ -97,7 +97,7 @@ namespace AdventureGuide
         private void OpenWaypoint()
         {
             if (Selected == null || !_details.Ready) return;
-            if (_locator.Locate(_live.Snapshot.Get(Selected.Id))) Hide();
+            if (_locator.Locate(_art.Rotation.Get(Selected.Id))) Hide();
             else ScreenNotification.ShowNotification("Open a Tyria map to locate the waypoint, or click its name to copy.",
                 ScreenNotification.NotificationType.Info, duration: 4);
         }
@@ -123,6 +123,9 @@ namespace AdventureGuide
 
         protected override Entry RestoreChoice(int index)
         {
+            // If a selected objective was completed, keep the next card in its slot.
+            if (index < 0 && Selected?.Id.StartsWith("vault-", StringComparison.Ordinal) == true)
+                index = Math.Min(_carousel.Selected, Results.Length - 1);
             _carousel.Refresh(Results.Length, index);
             return _carousel.Selected < 0 ? null : Results[_carousel.Selected];
         }
@@ -156,7 +159,7 @@ namespace AdventureGuide
             _back.Enabled = _carousel.CanGoBack;
             _forward.Enabled = _carousel.CanGoForward;
             _empty.Visible = Selected == null;
-            _empty.Text = _type == AdventureType.Daily && _live.Snapshot.Dailies.Length == 0
+            _empty.Text = _type == AdventureType.Daily && _art.Rotation.Dailies.Length == 0
                 ? _live.DailyStatus : EmptyMessage;
             _details.Select(Selected?.Id);
             if (_details.Displayed == Selected?.Id) BindDetails();
@@ -185,7 +188,7 @@ namespace AdventureGuide
         private void BindDetails()
         {
             _place.Visible = Selected != null;
-            var activity = Selected == null ? null : _live.Snapshot.Get(Selected.Id);
+            var activity = Selected == null ? null : _art.Rotation.Get(Selected.Id);
             var destination = activity == null ? null : AdventureWaypoints.For(activity);
             _waypoint.Visible = _copy.Visible = destination != null;
             _waypoint.Enabled = destination != null;
@@ -212,7 +215,7 @@ namespace AdventureGuide
                 // the first frame of a slide can reuse an existing texture.
                 int index = _carousel.First + (_preload++ == 0 ? AdventureCarousel.Capacity : -1);
                 if (index >= 0 && index < Results.Length)
-                    _art.Get(_live.Snapshot.Get(Results[index].Id).Cover);
+                    _art.Get(_art.Rotation.Get(Results[index].Id).Cover);
             }
             if (_copyScale != GameService.Graphics.UIScaleMultiplier) LayoutCopyLink();
             _copy.Enabled = CanCopy;
@@ -228,7 +231,7 @@ namespace AdventureGuide
         protected override bool TickSource(DateTimeOffset now)
         {
             _locator.Tick();
-            _account.Tick(Visible);
+            _account.Tick(Visible, now);
             var changed = _live.Tick(Visible, now);
             long minute = now.ToUnixTimeSeconds() / 60;
             if (!changed && _revision == _account.Revision && _minute == minute) return false;
@@ -241,12 +244,13 @@ namespace AdventureGuide
         {
             for (int i = 0; i < _types.Length; i++)
                 _types[i].Highlighted = _type == (AdventureType)i;
-            _art.Rotation = _live.Snapshot;
+            var live = _live.Snapshot;
+            _art.Rotation = _type == AdventureType.Daily ? _account.Vault?.PrependTo(live) ?? live : live;
             _types[0].BasicTooltipText = "Scheduled adventures appear first.\n" + _live.ScheduleStatus + "\n" + _account.Status;
-            _types[(int)AdventureType.Daily].BasicTooltipText = _live.DailyStatus;
+            _types[(int)AdventureType.Daily].BasicTooltipText = _account.VaultStatus + "\n" + _live.DailyStatus;
             _types[(int)AdventureType.Festivals].BasicTooltipText = _live.Snapshot.Festival is string active
                 ? "In season • " + AdventureCatalog.ById[active].Title : "Seasonal guides • No active festival confirmed";
-            return AdventurePlanner.Rank(_account.Profile, CurrentMap, DateTimeOffset.UtcNow, _type, _live.Snapshot)
+            return AdventurePlanner.Rank(_account.Profile, CurrentMap, DateTimeOffset.UtcNow, _type, _art.Rotation)
                 .Select(trip => new Entry
                 {
                     Id = trip.Id, Title = trip.Title, Map = trip.Map, Waypoint = trip.Waypoint,
