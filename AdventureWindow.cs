@@ -20,6 +20,7 @@ namespace AdventureGuide
         private const int Actions = Footer + 116;
         private readonly AdventureArt _art;
         private readonly AdventureAccount _account;
+        private readonly AdventureLive _live = new AdventureLive();
         private readonly AdventureCarousel _carousel = new AdventureCarousel();
         private readonly AdventureStrip _strip;
         private readonly AdventureDetails _details = new AdventureDetails();
@@ -47,7 +48,7 @@ namespace AdventureGuide
             _account = account;
             _locator = new WaypointLocator(mapKey, _art, centerMap);
             var atlas = _art.Get("card.png");
-            int[] widths = { 38, 70, 71, 74, 66, 78, 73 };
+            int[] widths = { 36, 66, 64, 54, 78, 69, 59, 72, 68 };
             int x = Side;
             _types = new AdventureLink[widths.Length];
             for (int i = 0; i < widths.Length; i++)
@@ -96,7 +97,7 @@ namespace AdventureGuide
         private void OpenWaypoint()
         {
             if (Selected == null || !_details.Ready) return;
-            if (_locator.Locate(AdventureCatalog.ById[Selected.Id])) Hide();
+            if (_locator.Locate(_live.Snapshot.Get(Selected.Id))) Hide();
             else ScreenNotification.ShowNotification("Open a Tyria map to locate the waypoint, or click its name to copy.",
                 ScreenNotification.NotificationType.Info, duration: 4);
         }
@@ -155,7 +156,8 @@ namespace AdventureGuide
             _back.Enabled = _carousel.CanGoBack;
             _forward.Enabled = _carousel.CanGoForward;
             _empty.Visible = Selected == null;
-            _empty.Text = EmptyMessage;
+            _empty.Text = _type == AdventureType.Daily && _live.Snapshot.Dailies.Length == 0
+                ? _live.DailyStatus : EmptyMessage;
             _details.Select(Selected?.Id);
             if (_details.Displayed == Selected?.Id) BindDetails();
             PaintDetails();
@@ -182,10 +184,13 @@ namespace AdventureGuide
 
         private void BindDetails()
         {
-            _place.Visible = _waypoint.Visible = _copy.Visible = Selected != null;
-            var activity = Selected == null ? null : AdventureCatalog.ById[Selected.Id];
+            _place.Visible = Selected != null;
+            var activity = Selected == null ? null : _live.Snapshot.Get(Selected.Id);
             var destination = activity == null ? null : AdventureWaypoints.For(activity);
+            _waypoint.Visible = _copy.Visible = destination != null;
             _waypoint.Enabled = destination != null;
+            _waypoint.BasicTooltipText = activity?.Category == Activity.Daily
+                ? "Suggested starting point for this daily." : "Find the starting waypoint on the world map.";
             _copy.Caption = destination?.Name ?? "Copy waypoint";
             if (Selected?.Waypoint != _copiedLink) _copiedLink = null;
             LayoutCopyLink();
@@ -207,7 +212,7 @@ namespace AdventureGuide
                 // the first frame of a slide can reuse an existing texture.
                 int index = _carousel.First + (_preload++ == 0 ? AdventureCarousel.Capacity : -1);
                 if (index >= 0 && index < Results.Length)
-                    _art.Get(AdventureCatalog.ById[Results[index].Id].Cover);
+                    _art.Get(_live.Snapshot.Get(Results[index].Id).Cover);
             }
             if (_copyScale != GameService.Graphics.UIScaleMultiplier) LayoutCopyLink();
             _copy.Enabled = CanCopy;
@@ -224,8 +229,9 @@ namespace AdventureGuide
         {
             _locator.Tick();
             _account.Tick(Visible);
+            var changed = _live.Tick(Visible, now);
             long minute = now.ToUnixTimeSeconds() / 60;
-            if (_revision == _account.Revision && _minute == minute) return false;
+            if (!changed && _revision == _account.Revision && _minute == minute) return false;
             _revision = _account.Revision;
             _minute = minute;
             return true;
@@ -235,17 +241,22 @@ namespace AdventureGuide
         {
             for (int i = 0; i < _types.Length; i++)
                 _types[i].Highlighted = _type == (AdventureType)i;
-            _types[0].BasicTooltipText = "Scheduled adventures appear first.\n" + _account.Status;
-            return AdventurePlanner.Rank(_account.Profile, CurrentMap, DateTimeOffset.UtcNow, _type)
+            _art.Rotation = _live.Snapshot;
+            _types[0].BasicTooltipText = "Scheduled adventures appear first.\n" + _live.ScheduleStatus + "\n" + _account.Status;
+            _types[(int)AdventureType.Daily].BasicTooltipText = _live.DailyStatus;
+            _types[(int)AdventureType.Festivals].BasicTooltipText = _live.Snapshot.Festival is string active
+                ? "In season • " + AdventureCatalog.ById[active].Title : "Seasonal guides • No active festival confirmed";
+            return AdventurePlanner.Rank(_account.Profile, CurrentMap, DateTimeOffset.UtcNow, _type, _live.Snapshot)
                 .Select(trip => new Entry
                 {
                     Id = trip.Id, Title = trip.Title, Map = trip.Map, Waypoint = trip.Waypoint,
-                    Hint = trip.Hint, Note = trip.Reason, Scheduled = trip.Scheduled
+                    Hint = trip.Hint, Note = trip.Reason, Scheduled = trip.Scheduled, Metric = trip.Badge
                 });
         }
 
         protected override void DisposeControl()
         {
+            _live.Dispose();
             _locator.Dispose();
             _art.Dispose();
             base.DisposeControl();

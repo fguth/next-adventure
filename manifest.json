@@ -2,9 +2,9 @@
   "manifest_version": 1,
   "name": "Quoxdoo's Next Adventure",
   "namespace": "fguth.adventureguide",
-  "version": "1.0.26",
+  "version": "1.1.0",
   "package": "AdventureGuide.dll",
-  "description": "See what starts next, browse adventures by type and find the starting waypoint on the world map.",
+  "description": "Find world bosses, expansion metas, festivals and today's rotating adventures with countdowns, directions and waypoints.",
   "contributors": [
     {
       "name": "Quoxdoo"

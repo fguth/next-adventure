@@ -1,8 +1,8 @@
-## Quoxdoo's Next Adventure 1.0.26
+## Quoxdoo's Next Adventure 1.1.0
 
-- Browse 42 illustrated adventures by activity type, or search for a map or goal.
-- Follow countdowns for 11 world bosses and 4 events. Upcoming starts reorder every minute. The estimate beside the map name shows how long to set aside for the activity.
-- Scroll between covers or use the side arrows. The directions and waypoint fade together as the selected cover moves into place.
-- Choose **Show on map** to find the starting waypoint, or click its name to copy a chat link. Automatic map centering can be turned off in Module Settings.
+- Browse 126 bundled activities, including all 15 world bosses on ArenaNet's roster. The 74 new event routes cover 49 timed starts and 25 activities that depend on map progress.
+- **Daily** brings in ArenaNet's rotating public achievements. Fractal tiers share a card, and the countdown shows how long remains until 00:00 UTC.
+- **Festivals** keeps six seasonal guides available year-round. When a festival is confirmed, its dailies appear in both tabs.
+- All 68 schedules can refresh from the GW2 Wiki. Built-in times keep countdowns running offline.
 
-Click the compass or press **Ctrl+Shift+A** to begin. The catalog works without an API key.
+Click the compass or press **Ctrl+Shift+A** to begin. No new permissions are required. Personal Wizard's Vault tasks stay in GW2.

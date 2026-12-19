@@ -7,10 +7,14 @@ namespace AdventureGuide
     {
         public const string Boss = "World boss";
         public const string Race = "Beetle race";
+        public const string Festival = "Festival";
+        public const string Daily = "Daily";
         public readonly string Id, Title, Map, Waypoint, Category, Hint, Expansion, Mount;
         public readonly int MapId, Minutes, Achievement, Target;
         public readonly int[] Starts;
-        public string Cover => $"covers/{Id}.jpg";
+        public readonly string Cover;
+        public readonly string Group;
+        public readonly string More;
         // Center the portrait crop on the subject within each wide illustration.
         public int FocusPercent => Id switch
         {
@@ -30,14 +34,18 @@ namespace AdventureGuide
                 "tarir" or "tequatl_the_sunless" => 75,
             _ => 50
         };
-        public string Duration => $"~{Minutes} min";
+        public string Duration => Minutes > 0 ? $"~{Minutes} min" : "Time varies";
         public string UnscheduledStart => Category == AdventureCatalog.Meta ? "Map dependent" : "Anytime";
 
         public Activity(string id, string title, string category, int minutes,
             int mapId, string map, string waypoint, string hint,
-            int achievement = 0, int target = 1, string expansion = null, string mount = null, int[] starts = null)
+            int achievement = 0, int target = 1, string expansion = null, string mount = null, int[] starts = null,
+            string cover = null, string group = null, string more = null)
         {
             Id = id;
+            Cover = $"covers/{cover ?? id}.jpg";
+            Group = group;
+            More = more;
             Title = title;
             Category = category;
             Minutes = minutes;
@@ -57,14 +65,14 @@ namespace AdventureGuide
     {
         // UTC minutes since midnight. The public schedules time the chain or encounter,
         // not the instant an individual instance becomes attackable.
-        private static int[] Every(int interval, int first) =>
+        internal static int[] Every(int interval, int first) =>
             Enumerable.Range(0, 1440 / interval).Select(i => first + i * interval).ToArray();
 
         internal const string Jump = "Jumping puzzle";
         internal const string Insight = "Mastery point";
         internal const string Meta = "Map meta";
 
-        public static readonly Activity[] All =
+        private static readonly Activity[] Original =
         {
             new Activity("admiral_taidha_covington", "Admiral Taidha Covington", Activity.Boss, 20,
                 73, "Bloodtide Coast", "[&BKgBAAA=]",
@@ -238,6 +246,8 @@ namespace AdventureGuide
                 8235, expansion: "JW")
         };
 
+        public static readonly Activity[] All = Original.Concat(WorldBosses.All)
+            .Concat(ExpansionMetas.All).Concat(Festivals.All).ToArray();
         public static readonly IReadOnlyDictionary<string, Activity> ById = All.ToDictionary(a => a.Id);
     }
 }

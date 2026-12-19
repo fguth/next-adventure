@@ -1,10 +1,20 @@
 # Quoxdoo's Next Adventure data notes
 
-The catalog ships inside the module. Its route tips are original summaries. It does not download wiki pages, map tiles or marker packs at runtime.
+Version **1.1.0** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
+
+| Data | Source and behavior |
+| --- | --- |
+| [World bosses](BOSSES.md) | All 15 IDs on [ArenaNet's roster](https://api.guildwars2.com/v2/worldbosses?ids=all) have routes. New IDs can appear as **Unscheduled** until a route and schedule are available. |
+| [Expansion and Living World routes](METAS.md) | 74 additions include 49 timed activities and 25 that depend on map progress. Public instances and Convergences use the entrance map. |
+| [Start times](TIMERS.md) | The [GW2 Wiki timer data](https://wiki.guildwars2.com/wiki/Widget:Event_timer/data.json?action=raw) can refresh 68 schedules, covering 15 bosses and 53 other activities. Bundled times cover missing or unrecognized entries. |
+| [Daily achievements](DAILY.md) | ArenaNet supplies the rotating public categories and English objectives. Daily cards expire at 00:00 UTC. Fractal tiers for one encounter share a card. |
+| [Festivals](FESTIVALS.md) | The six festival guides stay available year-round. A confirmed festival also appears in **All**. Its public dailies appear in **Daily** and **Festivals**. |
+
+[AdventureFeed.cs](AdventureFeed.cs) reads public data without an API key. [AdventureLive.cs](AdventureLive.cs) schedules requests and retries. [AdventureRotation.cs](AdventureRotation.cs) keeps same-day results through a failed refresh and discards expired dailies. These reads use no personal Wizard's Vault data or additional permissions.
 
 ## Cover art
 
-The 42 [cover illustrations](ref/covers) are AI-generated interpretations of the encounters and locations. The [Story Journal](https://wiki.guildwars2.com/wiki/Story_Journal) inspired the painted backgrounds and placement of chapter titles. Use the directions and waypoint to navigate. Each JPEG uses the activity ID as its filename so it follows the adventure when rankings change.
+The 142 [cover JPEGs](ref/covers) are AI-generated illustrations inspired by the [Story Journal](https://wiki.guildwars2.com/wiki/Story_Journal). Each bundled activity has a cover named for its ID. Daily cards use 16 additional illustrations or reuse a relevant activity cover. Follow the directions and waypoint for navigation.
 
 The carousel displays a 2:3 portrait crop of each JPEG. Adjust `FocusPercent` in [AdventureCatalog.cs](AdventureCatalog.cs) to position a subject horizontally. The default is 50 percent.
 
@@ -12,13 +22,13 @@ The cover shading, arrows and waypoint button share [one texture](ref/card.png).
 
 ## Identifiers
 
-- Match map IDs, map names and waypoint chat links against ArenaNet's [Tyria floor 1](https://api.guildwars2.com/v2/continents/1/floors/1) and [Crystal Desert floor 49](https://api.guildwars2.com/v2/continents/1/floors/49/regions/12/maps/1210). Check each map's `points_of_interest` entries with `type` equal to `waypoint`. A link indicates a suitable starting point. The game determines whether the character can travel there.
+- Match map IDs, map names and waypoint chat links against ArenaNet's Tyria [floor 1](https://api.guildwars2.com/v2/continents/1/floors/1), [floor 38](https://api.guildwars2.com/v2/continents/1/floors/38), [floor 46](https://api.guildwars2.com/v2/continents/1/floors/46) and [floor 49](https://api.guildwars2.com/v2/continents/1/floors/49). Check each map's `points_of_interest` entries with `type` equal to `waypoint`. The game determines whether the character can travel there.
 - Check the [activity achievements](https://api.guildwars2.com/v2/achievements?ids=7225,6984,6993,7134,3773,3615,4469,4470,4464,218,217,144,161,149,143,205,156,6118,3501,3539,3543,3526,3504,3655,7093,8235) and [world boss IDs](https://api.guildwars2.com/v2/worldbosses?ids=all) before changing goals. Each boss activity shares its ID with the corresponding API entry.
 - For [expansion access](https://wiki.guildwars2.com/wiki/API:2/account), Path of Fire also grants Heart of Thorns. Central Tyria [masteries](https://wiki.guildwars2.com/wiki/Mastery) require an expansion. When permissions are unknown, suggestions still include these activities and indicate the requirement.
 
 ## World map locator
 
-[AdventureWaypoints.cs](AdventureWaypoints.cs) stores the English names and continent coordinates of 40 starting waypoints for 42 adventures. Provern Shore and Amnoon each serve two activities. The locator uses this table offline. Coordinates are the API's `coord` pair in [Tyria](https://api.guildwars2.com/v2/continents/1) units, increasing east and south from the northwest corner.
+[AdventureWaypoints.cs](AdventureWaypoints.cs) combines the offline waypoint tables by chat link and checks the map ID. Multiple activities can share a destination. Coordinates are the API's `coord` pair in [Tyria](https://api.guildwars2.com/v2/continents/1) units, increasing east and south from the northwest corner.
 
 To verify a waypoint, decode the [map chat link](https://wiki.guildwars2.com/wiki/Chat_link#Map_link). Its five bytes contain `0x04`, the three-byte little-endian point ID and a trailing zero. Check the map ID and `continent_id` with [ArenaNet's map data](https://api.guildwars2.com/v2/maps?ids=15,39,53,1210&lang=en). Find the map by ID across all regions on [floor 1](https://api.guildwars2.com/v2/continents/1/floors/1?lang=en), or on [floor 49 for Crystal Oasis](https://api.guildwars2.com/v2/continents/1/floors/49/regions/12/maps/1210?lang=en). Mount Maelstrom and Sparkfly Fen appear under region 8 on floor 1 even though the maps endpoint reports region 5. Match the waypoint ID, type and exact `chat_link` before copying its name and coordinates. Check that the point lies inside the map's `continent_rect`.
 

@@ -71,7 +71,9 @@ namespace AdventureGuide
             new Waypoint(3605, 1510, "Garenhoff Refugee Camp Waypoint", 26976.9f, 23979.3f),
             new Waypoint(3627, 1510, "Beacon of Ages Waypoint", 26836.3f, 24387.4f),
             new Waypoint(3758, 1550, "Harvest Den Waypoint", 42924.4f, 22729.7f),
-        }.ToDictionary(point => point.ChatLink);
+        }.Concat(WorldBosses.Waypoints).Concat(ExpansionMetas.Waypoints)
+         .Concat(Festivals.Waypoints).Concat(DailyRoutes.Waypoints)
+         .GroupBy(point => point.ChatLink).ToDictionary(group => group.Key, group => group.First());
 
         internal static Waypoint For(Activity activity) =>
             activity?.Waypoint != null && ByLink.TryGetValue(activity.Waypoint, out var point) &&

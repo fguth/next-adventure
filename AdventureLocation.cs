@@ -18,7 +18,7 @@ namespace AdventureGuide
             set
             {
                 _activity = value;
-                _duration = value?.Duration.Substring(1);
+                _duration = value?.Minutes > 0 ? value.Duration.Substring(1) : value?.Duration;
             }
         }
 
@@ -37,6 +37,11 @@ namespace AdventureGuide
             area.X += (int)title.MeasureString(_activity.Map).Width + gap;
             PixelText.Draw(batch, this, "•", font, area, FieldWindow.Muted * .65f);
             area.X += (int)font.MeasureString("•").Width + gap;
+            if (_activity.Minutes == 0)
+            {
+                PixelText.Draw(batch, this, _duration, font, area, FieldWindow.Muted);
+                return;
+            }
 
             // Menomonia's tilde sits high. Center its ink on the first digit.
             var tilde = font.GetCharacterRegion('~');

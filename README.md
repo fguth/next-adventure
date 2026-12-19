@@ -2,21 +2,30 @@
 
 Have time for a roller beetle race before The Shatterer arrives? Open the compass in [Blish HUD](https://blishhud.com/) to compare start times, check how long an adventure takes and find your starting waypoint in Guild Wars 2.
 
-![Full window preview in Guild Wars 2 with The Shatterer selected between Fire Elemental and Great Jungle Wurm](Listing/in-game.png)
+![Quoxdoo's Next Adventure open in Guild Wars 2](Listing/in-game.png)
 
-*The Bosses tab rendered over a gameplay screenshot with sample countdowns.* [See the cards up close](Listing/bosses.png)
+*Window preview rendered over a gameplay screenshot with sample countdowns.* [See the Bosses cards up close](Listing/bosses.png)
 
 ## Choose an adventure
 
-Click the compass or press **Ctrl+Shift+A**. **All** puts the next scheduled starts first. Browse **Bosses**, **Events**, **Puzzles**, **Races**, **Mastery** or **Explore**, or search for a map, activity or goal.
+Click the compass or press **Ctrl+Shift+A**. **All** puts the next scheduled starts first. Browse **Bosses**, **Events**, **Daily**, **Festivals**, **Puzzles**, **Races**, **Mastery** or **Explore**, or search within a tab for a map, activity or goal.
 
 Scroll over the cards, use the side arrows or select a cover. The countdown shows the wait. The estimate beside the map covers the activity itself. Allow extra time for travel and queues.
 
-## How the schedule works
+## What's in 1.1.0
 
-The module includes **42 curated adventures**. Of these, **11 world bosses and 4 events** follow built-in schedules. Countdowns tick every second. Every minute the module sorts upcoming starts again, keeping your selected card in focus while it remains available.
+The module bundles **126 illustrated activities**, including all [15 world bosses](BOSSES.md) on ArenaNet's roster. The 74 [new event routes](METAS.md) cover expansion and Living World maps, public instances and Convergences. Of these, 49 have fixed starts and 25 depend on progress in your instance.
 
-During the start minute the card reads **Scheduled now**. A minute later it rolls forward to the next scheduled start. The module cannot see whether a boss is alive in your instance. The other 27 activities have no fixed countdown. For example, **Defend the Silverwastes** depends on progress in your map.
+- **Daily** adds [ArenaNet's public achievements](DAILY.md) as they rotate. Tiers of the same fractal share a card. **Resets in** counts down to 00:00 UTC. Hover over the map name for the full objective. Personal Wizard's Vault tasks stay in GW2.
+- **Festivals** offers [six seasonal guides](FESTIVALS.md) year-round. A confirmed festival appears in **All** with an **In season** label. Its dailies appear under both **Daily** and **Festivals**.
+- **Scheduled now** marks the start minute. Countdowns tick every second. Every minute the module sorts upcoming starts again and keeps your selection in focus while it's available. Your instance may be at a different stage.
+
+<details>
+<summary>See the Daily tab</summary>
+
+![Preview of rotating public achievements and time to daily reset](Listing/daily.png)
+
+</details>
 
 <details>
 <summary>See the Races tab</summary>
@@ -27,16 +36,18 @@ During the start minute the card reads **Scheduled now**. A minute later it roll
 
 ## Get to the start
 
-**Show on map** opens GW2's world map and marks the starting waypoint with a gold arrow. Click the waypoint in GW2 to travel. You can also click the **waypoint name** beside the button to copy a chat link. GW2 determines which waypoints are unlocked and uncontested.
+**Show on map** opens GW2's world map and marks the starting waypoint with a gold arrow. Click the waypoint in GW2 to travel. Click the **waypoint name** beside the button to copy a chat link. GW2 determines which waypoints are unlocked and uncontested. Dailies offer a suggested starting point when one is known.
 
 - **GW2 world map shortcut** defaults to **M**. Match it to your in-game binding or clear it to open the map manually.
 - **Center waypoint on Show on map** is on by default. The module reads the map position through Blish HUD and uses drag and scroll inputs to pan and zoom. Click, drag or scroll to take over. Turn this setting off to show only the marker on the map.
 
 The locator never clicks a waypoint, confirms a fee or sends chat. A marker near the screen edge shows which direction to pan. Check your current map layer if you cannot see the icon.
 
-## Optional permissions
+## Public data and optional permissions
 
-Browsing, timers and waypoints work without an API key. You can grant permissions through Blish HUD to personalize suggestions.
+At startup, the module checks ArenaNet's public achievements and boss roster and refreshes [68 schedules](TIMERS.md) from the GW2 Wiki. While the window is open, it normally checks dailies every 30 minutes and at UTC reset. It checks schedules and bosses every six hours. Pending refreshes run when you reopen the guide. Built-in schedules work offline. Yesterday's dailies expire at reset.
+
+These features require no API key or extra permissions. You can grant permissions through Blish HUD to personalize suggestions.
 
 | Permission | What it changes |
 | --- | --- |
@@ -44,7 +55,7 @@ Browsing, timers and waypoints work without an API key. You can grant permission
 | Account + Unlocks | Checks access to mounts used on routes. |
 | Account + Progression | Tailors suggestions and tips to achievement progress. |
 
-The module requests these details while the window is open and keeps them in memory. [Data sources and artwork](SOURCES.md) covers the schedule, waypoint coordinates and AI-generated illustrations.
+The module requests these details while the window is open and keeps them in memory. [Data sources and artwork](SOURCES.md) covers waypoint coordinates and all 142 AI-generated cover JPEGs.
 
 ## Build and install
 
@@ -55,7 +66,11 @@ dotnet build .\AdventureGuide.csproj -c Release
 dotnet run --project .\Checks -c Release
 ```
 
-The checks cover the package, activity schedules across a full UTC day, carousel transitions, waypoint coordinates and simulated map movement.
+The offline checks cover the package, all nine tabs across a UTC day, daily reset, seasonal filtering, carousel transitions, waypoint coordinates and simulated map movement. To check the current public data as well, run the optional network test.
+
+```powershell
+dotnet run --project .\Checks -c Release -- --live
+```
 
 1. Exit Blish HUD from its tray menu. Guild Wars 2 can stay open.
 2. Copy `bin\Release\net472\AdventureGuide.bhm` to your Blish HUD modules folder. The default is `Documents\Guild Wars 2\addons\blishhud\modules`. Keep a single copy.

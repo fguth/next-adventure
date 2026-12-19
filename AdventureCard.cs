@@ -14,6 +14,7 @@ namespace AdventureGuide
     internal sealed class AdventureArt : IDisposable
     {
         private readonly ContentsManager _content;
+        internal AdventureRotation Rotation { get; set; } = AdventureRotation.Empty;
         private readonly Dictionary<string, Texture2D> _textures = new Dictionary<string, Texture2D>();
 
         internal AdventureArt(ContentsManager content) => _content = content;
@@ -63,6 +64,7 @@ namespace AdventureGuide
         private string _category, _timing, _countdown, _line1, _line2;
         private BitmapFont _titleFace;
         private long _lastSecond;
+        private bool _daily;
 
         internal AdventureCard(AdventureArt art)
         {
@@ -89,7 +91,7 @@ namespace AdventureGuide
         private void Bind(Entry item)
         {
             _item = item;
-            var activity = AdventureCatalog.ById[item.Id];
+            var activity = _art.Rotation.Get(item.Id);
             _cover = _art.Get(activity.Cover);
             if (_cover != null)
             {
@@ -98,8 +100,9 @@ namespace AdventureGuide
                 int left = Math.Max(0, Math.Min(center - w / 2, _cover.Width - w));
                 _crop = new Rectangle(left, 0, w, _cover.Height);
             }
-            _category = activity.Category.ToUpperInvariant();
-            _timing = activity.Category == AdventureCatalog.Meta ? activity.UnscheduledStart : null;
+            _category = (activity.Group ?? activity.Category).ToUpperInvariant();
+            _daily = activity.Category == Activity.Daily;
+            _timing = item.Metric ?? (activity.Category == AdventureCatalog.Meta ? activity.UnscheduledStart : null);
             _countdown = null;
             _lastSecond = -1;
             FitTitle();
@@ -131,7 +134,14 @@ namespace AdventureGuide
 
         internal void Paint(SpriteBatch batch, Vector2 strip, float ui, float opacity, DateTimeOffset now)
         {
-            if (_item.Scheduled.HasValue && _lastSecond != now.ToUnixTimeSeconds())
+            if (_daily && _lastSecond != now.ToUnixTimeSeconds())
+            {
+                _lastSecond = now.ToUnixTimeSeconds();
+                long left = 86400 - _lastSecond % 86400;
+                _timing = $"Resets in {left / 3600:D2}:{left / 60 % 60:D2}:{left % 60:D2}";
+                _countdown = "Resets in";
+            }
+            else if (_item.Scheduled.HasValue && _lastSecond != now.ToUnixTimeSeconds())
             {
                 _lastSecond = now.ToUnixTimeSeconds();
                 _timing = AdventurePlanner.StartLabel(_item.Scheduled.Value, now);
@@ -189,7 +199,7 @@ namespace AdventureGuide
             var font = PixelText.Font(24, 1);
             if (_countdown == null)
             {
-                Text(_timing, font, center, 459, _item.Scheduled.HasValue ? FieldWindow.Gold : FieldWindow.Muted);
+                Text(_timing, font, center, 459, _item.Scheduled.HasValue || _timing == "In season" ? FieldWindow.Gold : FieldWindow.Muted);
                 return;
             }
 

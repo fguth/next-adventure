@@ -31,14 +31,18 @@ namespace AdventureGuide
 
             var now = new DateTimeOffset(2026, 12, 17, 0, 10, 0, TimeSpan.Zero);
             var local = AdventurePlanner.Rank(null, 50, now);
-            Require(local.Take(AdventureCarousel.Capacity).Select(t => t.Id).SequenceEqual(
-                new[] { "svanir_shaman_chief", "megadestroyer", "chak" }), "open with the next starts");
+            var next = all.Where(a => a.Starts != null).Select(a => a.Starts.Min(t => (t + 1440 - 10) % 1440))
+                .Order().Take(AdventureCarousel.Capacity).Select(wait => (DateTimeOffset?)now.AddMinutes(wait));
+            Require(local.Take(AdventureCarousel.Capacity).Select(t => t.Scheduled).SequenceEqual(next),
+                "open with the next starts, including simultaneous events");
             Require(local.First(t => !t.Scheduled.HasValue).Id == "urmaug" &&
                 AdventurePlanner.Rank(null, 50, now, AdventureType.Puzzles).First().Id == "urmaug",
                 "nearby adventures lead the unscheduled choices");
-            Require(AdventurePlanner.Rank(null, 1045, now).Take(2).Select(t => t.Id)
-                .SequenceEqual(new[] { "svanir_shaman_chief", "chak" }), "proximity only breaks schedule ties");
-            var shaman = local.First();
+            var nearby = AdventurePlanner.Rank(null, 1045, now)
+                .Where(t => t.Id is "svanir_shaman_chief" or "megadestroyer" or "chak");
+            Require(nearby.Select(t => t.Id).SequenceEqual(new[] { "svanir_shaman_chief", "chak", "megadestroyer" }),
+                "proximity only breaks schedule ties");
+            var shaman = local.Single(t => t.Id == "svanir_shaman_chief");
             var start = shaman.Scheduled.Value;
             Require(start == now.AddMinutes(5) && AdventureCatalog.ById[shaman.Id].Duration == "~10 min",
                 "card duration excludes wait");
@@ -56,7 +60,8 @@ namespace AdventureGuide
                 "scheduled minute and elapsed start time");
             Require(AdventureCatalog.ById["silverwastes"].UnscheduledStart == "Map dependent" &&
                 AdventureCatalog.ById["bandithaunt"].UnscheduledStart == "Anytime", "untimed card labels");
-            Require(AdventurePlanner.Rank(null, 0, start.AddSeconds(59)).First().Reason.Contains("Scheduled now"),
+            Require(AdventurePlanner.Rank(null, 0, start.AddSeconds(59)).Single(t => t.Id == shaman.Id)
+                .Reason.Contains("Scheduled now"),
                 "scheduled minute");
             Require(AdventurePlanner.Rank(null, 0, start.AddMinutes(1), AdventureType.Bosses)
                 .Single(a => a.Id == shaman.Id).Scheduled == start.AddHours(2),
@@ -70,6 +75,8 @@ namespace AdventureGuide
             var core = AdventurePlanner.Rank(profile, 50, now);
             Require(core.Any(a => a.Id == shaman.Id) && !core.Any(a => a.Id == "urmaug" ||
                 a.Id == "skyscale" || a.Id == "shattercleft"), "core bosses, achievements and expansion access");
+            Require(core.Any(t => t.Id == "triple_trouble_wurm") && core.Any(t => t.Id == "karka_queen") &&
+                !core.Any(t => t.Id is "drakkar" or "mists_and_monsters_titans"), "core world boss access");
             var late = now.AddMinutes(-20).ToOffset(TimeSpan.FromHours(-5));
             Require(AdventurePlanner.StartLabel(now.AddMinutes(-10), late) == "Starts in 10:00",
                 "countdown across UTC midnight");
@@ -100,6 +107,8 @@ namespace AdventureGuide
             }
             Require(progress.Any(a => a.Id == "chak") && progress.Any(a => a.Id == "bazaar"),
                 "Path of Fire includes Heart of Thorns");
+            Require(progress.Any(a => a.Id == "drakkar") && !progress.Any(a => a.Id == "mists_and_monsters_titans"),
+                "Path of Fire boss access is separate from Janthir Wilds");
             Require(!progress.Any(a => a.Id == "griffon"), "missing mount");
             Require(progress.Single(a => a.Id == "megadestroyer").Reason.Contains("egg list"),
                 "boss and collection crossover");
@@ -122,6 +131,7 @@ namespace AdventureGuide
                 .SequenceEqual(new[] { "palace", "bandithaunt" }), "catalog order breaks ties");
 
             CheckRepeatableActivities(now);
+            CheckOfflineRotation(now);
         }
 
         private static void CheckSteps(string id, string hint)
@@ -137,6 +147,7 @@ namespace AdventureGuide
             {
                 [AdventureType.Bosses] = [Activity.Boss],
                 [AdventureType.Events] = [AdventureCatalog.Meta, "Buried chests", "Group bounties"],
+                [AdventureType.Festivals] = [Activity.Festival],
                 [AdventureType.Puzzles] = [AdventureCatalog.Jump],
                 [AdventureType.Races] = ["Beetle race", "Griffon race"],
                 [AdventureType.Mastery] = [AdventureCatalog.Insight],
@@ -147,6 +158,37 @@ namespace AdventureGuide
             foreach (var (type, expected) in categories)
                 Require(AdventureCatalog.All.Where(a => AdventurePlanner.TypeFor(a) == type)
                     .Select(a => a.Category).ToHashSet().SetEquals(expected), type + " categories");
+        }
+
+        private static void CheckOfflineRotation(DateTimeOffset now)
+        {
+            string[] bosses =
+            [
+                "admiral_taidha_covington", "claw_of_jormag", "drakkar", "fire_elemental",
+                "great_jungle_wurm", "inquest_golem_mark_ii", "karka_queen", "megadestroyer",
+                "mists_and_monsters_titans", "modniir_ulgoth", "shadow_behemoth", "svanir_shaman_chief",
+                "tequatl_the_sunless", "the_shatterer", "triple_trouble_wurm"
+            ];
+            var scheduled = AdventurePlanner.Rank(null, 0, now, AdventureType.Bosses);
+            Require(scheduled.Select(t => t.Id).ToHashSet().SetEquals(bosses) && scheduled.All(t => t.Scheduled.HasValue),
+                "public world boss roster and offline schedules");
+            Require(AdventureCatalog.ById["triple_trouble_wurm"].Starts.SequenceEqual(new[] { 60, 240, 480, 750, 1020, 1200 })
+                && AdventureCatalog.ById["karka_queen"].Starts.SequenceEqual(new[] { 120, 360, 630, 900, 1080, 1380 }),
+                "irregular hard world boss starts");
+            Require(scheduled.Single(t => t.Id == "drakkar").Scheduled == now.AddMinutes(55) &&
+                scheduled.Single(t => t.Id == "mists_and_monsters_titans").Scheduled == now.AddMinutes(20),
+                "Bjora Marches and Janthir Syntri starts");
+
+            var festivals = AdventurePlanner.Rank(null, 0, now, AdventureType.Festivals);
+            Require(festivals.Count == 6 && festivals.Select(t => t.Id).ToHashSet().SetEquals(Festivals.All.Select(a => a.Id))
+                && festivals.All(t => t.Badge == "Seasonal"), "all six festivals remain browsable offline");
+            Require(AdventurePlanner.Rank(null, 0, now, AdventureType.Daily).Count == 0 &&
+                !AdventurePlanner.Rank(null, 0, now).Any(t => AdventureCatalog.ById[t.Id].Category is Activity.Festival or Activity.Daily),
+                "no live-only activities in offline recommendations");
+            var events = AdventurePlanner.Rank(null, 0, now, AdventureType.Events);
+            Require(events.Select(t => t.Id).ToHashSet().SetEquals(ExpansionMetas.All.Select(a => a.Id).Concat(
+                new[] { "chak", "tarir", "aetherblades", "silverwastes", "dry-top", "bounties" })),
+                "expansion events plus original timed, map-dependent and bounty events");
         }
 
         private static void CheckRepeatableActivities(DateTimeOffset now)
@@ -165,8 +207,8 @@ namespace AdventureGuide
             Require(bosses.Select(t => t.Id).ToHashSet().SetEquals(AdventureCatalog.All
                 .Where(a => a.Category == Activity.Boss).Select(a => a.Id)), "all bosses remain available");
             var events = AdventurePlanner.Rank(profile, 0, now, AdventureType.Events);
-            Require(events.Select(t => t.Id).ToHashSet().SetEquals(
-                new[] { "chak", "tarir", "aetherblades", "silverwastes", "dry-top" }),
+            Require(events.Select(t => t.Id).ToHashSet().SetEquals(ExpansionMetas.All.Select(a => a.Id).Concat(
+                new[] { "chak", "tarir", "aetherblades", "silverwastes", "dry-top" })),
                 "repeatable map events remain after completing the bounty achievement");
             Require(AdventurePlanner.Rank(profile, 0, now.AddMinutes(21), AdventureType.Events)
                 .Single(t => t.Id == "chak").Scheduled == now.AddMinutes(140),
