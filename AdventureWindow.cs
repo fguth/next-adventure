@@ -1,0 +1,254 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Blish_HUD;
+using Blish_HUD.Controls;
+using Blish_HUD.Input;
+using Blish_HUD.Modules.Managers;
+using Blish_HUD.Settings;
+using FieldUi;
+using Microsoft.Xna.Framework;
+using Quoxdoo.UI;
+
+namespace AdventureGuide
+{
+    internal sealed class AdventureWindow : FieldWindow
+    {
+        private const int Side = 40, RailTop = 40;
+        private const int Rail = AdventureMotion.Rail;
+        private const int Footer = RailTop + AdventureMotion.FocusHeight + 12;
+        private const int Actions = Footer + 116;
+        private readonly AdventureArt _art;
+        private readonly AdventureAccount _account;
+        private readonly AdventureCarousel _carousel = new AdventureCarousel();
+        private readonly AdventureStrip _strip;
+        private readonly AdventureDetails _details = new AdventureDetails();
+        private readonly AdventureLink[] _types;
+        private AdventureType _type;
+        private readonly AdventureLink _back, _forward;
+        private readonly AdventureLink _waypoint, _copy;
+        private readonly WaypointLocator _locator;
+        private string _copiedLink;
+        private float _copyScale;
+        private readonly AdventureLocation _place;
+        private readonly Label _empty, _feedback;
+        private readonly Label[] _numbers = new Label[3], _steps = new Label[3];
+        private bool _animate;
+        private int _preload;
+        private int _revision;
+        private long _minute;
+
+        internal AdventureWindow(string name, ContentsManager content, SettingEntry<KeyBinding> toggle,
+            AdventureAccount account, SettingEntry<KeyBinding> mapKey, SettingEntry<bool> centerMap)
+            : base(name, "fguth.adventureguide", content, toggle,
+                new Point(Rail + 2 * Side + 74, Actions + 39 + 141))
+        {
+            _art = new AdventureArt(content);
+            _account = account;
+            _locator = new WaypointLocator(mapKey, _art, centerMap);
+            var atlas = _art.Get("card.png");
+            int[] widths = { 38, 70, 71, 74, 66, 78, 73 };
+            int x = Side;
+            _types = new AdventureLink[widths.Length];
+            for (int i = 0; i < widths.Length; i++)
+            {
+                var type = (AdventureType)i;
+                _types[i] = new AdventureLink(this, new Rectangle(x, 0, widths[i], 29),
+                    type.ToString(), () => SelectType(type));
+                x += widths[i];
+            }
+            Search.Width = 172;
+            Search.Location = new Point(Side + Rail - Search.Width, 2);
+
+            _strip = new AdventureStrip(this, new Point(Side, RailTop), _art, Choose);
+            _strip.MouseWheelScrolled += (s, e) =>
+            {
+                if (_carousel.Scroll(GameService.Input.Mouse.State.ScrollWheelValue)) AnimateSelection();
+            };
+            _strip.MouseLeft += (s, e) => _carousel.ResetWheel();
+            _back = new AdventureLink(this, new Rectangle(0, RailTop, Side, AdventureMotion.FocusHeight),
+                "<", () => Step(-1), atlas, new Rectangle(0, 552, 60, 80));
+            _forward = new AdventureLink(this, new Rectangle(Side + Rail, RailTop, Side, AdventureMotion.FocusHeight),
+                ">", () => Step(1), atlas, new Rectangle(60, 552, 60, 80));
+            _empty = Line(Side, RailTop, Rail, AdventureMotion.FocusHeight, Muted, 18);
+            _empty.HorizontalAlignment = HorizontalAlignment.Center;
+
+            _place = new AdventureLocation { Parent = this, Location = new Point(Side, Footer), Size = new Point(Rail, 27) };
+            for (int i = 0; i < _steps.Length; i++)
+            {
+                int y = Footer + 28 + 23 * i;
+                _numbers[i] = Line(Side, y, 21, 23, Gold, 14);
+                _numbers[i].Text = $"{i + 1}.";
+                _steps[i] = Line(Side + 22, y, Rail - 22, 23, Muted, 16);
+            }
+            _waypoint = new AdventureLink(this, new Rectangle(Side, Actions, 184, 36),
+                "Show on map", OpenWaypoint, atlas);
+            _waypoint.BasicTooltipText = "Find the starting waypoint on the world map.";
+            _copy = new AdventureLink(this, new Rectangle(Side + 196, Actions, 1, 36), "", () =>
+            {
+                if (!CanCopy || !_details.Ready) return;
+                _copiedLink = Selected.Waypoint;
+                CopyWaypoint();
+            }) { IsTextLink = true, BasicTooltipText = "Click to copy this waypoint link for GW2 chat." };
+            _feedback = Line(_copy.Left, _copy.Top, 1, _copy.Height, Muted);
+        }
+
+        private void OpenWaypoint()
+        {
+            if (Selected == null || !_details.Ready) return;
+            if (_locator.Locate(AdventureCatalog.ById[Selected.Id])) Hide();
+            else ScreenNotification.ShowNotification("Open a Tyria map to locate the waypoint, or click its name to copy.",
+                ScreenNotification.NotificationType.Info, duration: 4);
+        }
+
+        private void LayoutCopyLink()
+        {
+            _copyScale = GameService.Graphics.UIScaleMultiplier;
+            var size = PixelText.Font(16, _copyScale).MeasureString(_copy.Caption);
+            _copy.Width = (int)Math.Ceiling(size.Width / _copyScale) + 8;
+            _feedback.Left = _copy.Right + 8;
+            _feedback.Width = Side + Rail - _feedback.Left;
+        }
+
+        protected override void OnOpening()
+        {
+            _locator.Cancel();
+            _details.Select(null);
+            Search.Text = "";
+            SelectType(AdventureType.All);
+        }
+
+        protected override void ResetPosition() => _carousel.Reset();
+
+        protected override Entry RestoreChoice(int index)
+        {
+            _carousel.Refresh(Results.Length, index);
+            return _carousel.Selected < 0 ? null : Results[_carousel.Selected];
+        }
+
+        private void Choose(Entry entry)
+        {
+            int index = Array.IndexOf(Results, entry);
+            if (index < 0 || index == _carousel.Selected) return;
+            _carousel.Select(index);
+            AnimateSelection();
+        }
+
+        private void Step(int direction)
+        {
+            if (direction < 0 ? !_carousel.CanGoBack : !_carousel.CanGoForward) return;
+            _carousel.Step(direction);
+            AnimateSelection();
+        }
+
+        private void AnimateSelection()
+        {
+            _animate = true;
+            try { SelectChoice(Results[_carousel.Selected]); }
+            finally { _animate = false; }
+        }
+
+        protected override void Render()
+        {
+            _strip.ShowCards(Results, _carousel, _animate);
+            _preload = 0;
+            _back.Enabled = _carousel.CanGoBack;
+            _forward.Enabled = _carousel.CanGoForward;
+            _empty.Visible = Selected == null;
+            _empty.Text = EmptyMessage;
+            _details.Select(Selected?.Id);
+            if (_details.Displayed == Selected?.Id) BindDetails();
+            PaintDetails();
+        }
+
+        public override void UpdateContainer(GameTime gameTime)
+        {
+            base.UpdateContainer(gameTime);
+            if (!_details.Moving) return;
+            if (_details.Advance(Math.Min(40, gameTime.ElapsedGameTime.TotalMilliseconds))) BindDetails();
+            PaintDetails();
+        }
+
+        private void PaintDetails()
+        {
+            float opacity = _details.Opacity;
+            _place.Opacity = _copy.Opacity = _feedback.Opacity = opacity;
+            for (int i = 0; i < _steps.Length; i++)
+                _steps[i].Opacity = _numbers[i].Opacity = opacity;
+            // Leave the fixed action in place while its destination changes.
+            _waypoint.Opacity = .72f + .28f * opacity;
+            _waypoint.Destination = _copy.Destination = _details.Ready ? _details.Displayed : null;
+        }
+
+        private void BindDetails()
+        {
+            _place.Visible = _waypoint.Visible = _copy.Visible = Selected != null;
+            var activity = Selected == null ? null : AdventureCatalog.ById[Selected.Id];
+            var destination = activity == null ? null : AdventureWaypoints.For(activity);
+            _waypoint.Enabled = destination != null;
+            _copy.Caption = destination?.Name ?? "Copy waypoint";
+            if (Selected?.Waypoint != _copiedLink) _copiedLink = null;
+            LayoutCopyLink();
+            _place.Activity = activity;
+            _place.BasicTooltipText = Selected?.Note;
+            var steps = Selected?.Hint.Split('\n') ?? Array.Empty<string>();
+            for (int i = 0; i < _steps.Length; i++)
+            {
+                _steps[i].Visible = _numbers[i].Visible = i < steps.Length;
+                _steps[i].Text = i < steps.Length ? steps[i] : "";
+            }
+        }
+
+        protected override void UpdateStatus(string message)
+        {
+            if (!_strip.Moving && _preload < 2)
+            {
+                // Decode one neighboring illustration per idle update so
+                // the first frame of a slide can reuse an existing texture.
+                int index = _carousel.First + (_preload++ == 0 ? AdventureCarousel.Capacity : -1);
+                if (index >= 0 && index < Results.Length)
+                    _art.Get(AdventureCatalog.ById[Results[index].Id].Cover);
+            }
+            if (_copyScale != GameService.Graphics.UIScaleMultiplier) LayoutCopyLink();
+            _copy.Enabled = CanCopy;
+            _feedback.Text = _details.Ready && CanCopy && _copiedLink == Selected.Waypoint ? message ?? "" : "";
+        }
+
+        private void SelectType(AdventureType type)
+        {
+            _type = type;
+            ResetPage();
+        }
+
+        protected override bool TickSource(DateTimeOffset now)
+        {
+            _locator.Tick();
+            _account.Tick(Visible);
+            long minute = now.ToUnixTimeSeconds() / 60;
+            if (_revision == _account.Revision && _minute == minute) return false;
+            _revision = _account.Revision;
+            _minute = minute;
+            return true;
+        }
+
+        protected override IEnumerable<Entry> Choices()
+        {
+            for (int i = 0; i < _types.Length; i++)
+                _types[i].Highlighted = _type == (AdventureType)i;
+            _types[0].BasicTooltipText = "Scheduled adventures appear first.\n" + _account.Status;
+            return AdventurePlanner.Rank(_account.Profile, CurrentMap, DateTimeOffset.UtcNow, _type)
+                .Select(trip => new Entry
+                {
+                    Id = trip.Id, Title = trip.Title, Map = trip.Map, Waypoint = trip.Waypoint,
+                    Hint = trip.Hint, Note = trip.Reason, Scheduled = trip.Scheduled
+                });
+        }
+
+        protected override void DisposeControl()
+        {
+            _locator.Dispose();
+            _art.Dispose();
+            base.DisposeControl();
+        }
+    }
+}
