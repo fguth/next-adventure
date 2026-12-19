@@ -1,14 +1,22 @@
-# Quoxdoo's Next Adventure
+# <img src="Listing/hero.png" alt="" width="48" height="48" align="center"> Quoxdoo's Next Adventure
 
-Find something to do in Guild Wars 2, from a ten-minute roller beetle race to a world boss about to spawn. This [Blish HUD](https://blishhud.com/) module brings 42 illustrated adventures, live countdowns and starting waypoints into one window.
+Have time for a roller beetle race before The Shatterer arrives? Open the compass in [Blish HUD](https://blishhud.com/) to compare start times, check how long an adventure takes and find your starting waypoint in Guild Wars 2.
 
-![Preview of the All tab showing Dry Top's sandstorm, the Fire Elemental and the Inquest Golem Mark II](Listing/adventures.png)
+![Full window preview in Guild Wars 2 with The Shatterer selected between Fire Elemental and Great Jungle Wurm](Listing/in-game.png)
+
+*The Bosses tab rendered over a gameplay screenshot with sample countdowns.* [See the cards up close](Listing/bosses.png)
 
 ## Choose an adventure
 
-Open the compass in the toolbar or press **Ctrl+Shift+A**. **All** puts the next scheduled starts first. Browse **Bosses**, **Events**, **Puzzles**, **Races**, **Mastery** or **Explore**, or search for a map, activity or goal.
+Click the compass or press **Ctrl+Shift+A**. **All** puts the next scheduled starts first. Browse **Bosses**, **Events**, **Puzzles**, **Races**, **Mastery** or **Explore**, or search for a map, activity or goal.
 
-Scroll over the cards, use the side arrows or select a cover. The countdown tells you how long until the scheduled start. The estimate beside the map tells you how long to set aside for the activity itself. Allow extra time for travel and queues. The module cannot check the state of your map instance.
+Scroll over the cards, use the side arrows or select a cover. The countdown shows the wait. The estimate beside the map covers the activity itself. Allow extra time for travel and queues.
+
+## How the schedule works
+
+The module includes **42 curated adventures**. Of these, **11 world bosses and 4 events** follow built-in schedules. Countdowns tick every second. Every minute the module sorts upcoming starts again, keeping your selected card in focus while it remains available.
+
+During the start minute the card reads **Scheduled now**. A minute later it rolls forward to the next scheduled start. The module cannot see whether a boss is alive in your instance. The other 27 activities have no fixed countdown. For example, **Defend the Silverwastes** depends on progress in your map.
 
 <details>
 <summary>See the Races tab</summary>
@@ -59,4 +67,4 @@ Only `AdventureGuide.bhm` is needed to play. The module uses the existing Blish 
 
 [Report an issue](https://github.com/fguth/next-adventure/issues) with the activity, map and module version. For a schedule issue, include the time and time zone. Leave API keys and account details out of screenshots and reports.
 
-[Module listing materials](Listing/) · [Release notes](Listing/ReleaseNotes.md)
+[All tab preview](Listing/adventures.png) · [Module listing materials](Listing/) · [Release notes](Listing/ReleaseNotes.md)

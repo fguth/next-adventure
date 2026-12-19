@@ -1,14 +1,24 @@
-Dry Top's sandstorm starts in three minutes. Is there time for a beetle race first? Check the countdown on the cover and the estimated play time beside the map name.
+Have time for a lap around Lakeside Loop before The Shatterer arrives? Check the countdown on the cover and the estimated play time beside the map name.
+
+![The Bosses tab open beside a character in Guild Wars 2, with The Shatterer selected](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/in-game.png)
+
+*Window preview rendered over a gameplay screenshot with sample times.* [View the Bosses cards up close](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/bosses.png)
 
 ## Pick an adventure
 
 Click the compass or press **Ctrl+Shift+A**. The **All** tab puts scheduled adventures first. Scroll through the covers, use the side arrows, or click a card to see its directions.
 
-- **Bosses** and **Events** include the Fire Elemental, the Inquest Golem Mark II and Dry Top's buried chests.
+- **Bosses** and **Events** include The Shatterer, the Fire Elemental and Dry Top's buried chests.
 - **Puzzles** and **Races** take you to jumping puzzles, roller beetle tracks and griffon courses.
 - **Mastery** and **Explore** offer mastery insights, vistas, caves and a route toward your skyscale.
 
-Search by map, activity or goal. The 42 adventures come with short steps and a starting waypoint. Countdown times follow the schedule. Queues and progress in your instance can affect the actual start.
+Search the 42 adventures by map, activity or goal. Each one has short directions and a starting waypoint.
+
+## What changes as you play
+
+Countdowns for **11 world bosses and 4 events** follow built-in schedules. The cards update every minute to put upcoming starts first. Your selection stays in focus while you browse. **Scheduled now** marks the start minute. The module cannot tell whether a particular fight is underway in your instance.
+
+The other 27 adventures have no fixed start time. Pick a puzzle or race whenever you like. For an event like **Defend the Silverwastes**, check progress in your map.
 
 ## Find your starting point
 
