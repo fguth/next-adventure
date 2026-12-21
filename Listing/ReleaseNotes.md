@@ -1,8 +1,7 @@
-## Quoxdoo's Next Adventure 1.3.1
+## Quoxdoo's Next Adventure 1.3.2
 
-- Each card has a clear edge and a solid caption below the illustration. The title sits above one line for the activity type and countdown or progress.
-- A clock shows the time until the next scheduled start. **Due now** marks the start minute.
-- Wizard's Vault cards show your progress. The reward and a single daily reset countdown appear beside the map name.
-- The directions and waypoint controls use the same text size as the tabs.
+- The illustration fills each card. A soft shadow follows the centered title to keep it readable over bright scenery.
+- A smaller line below the title shows the activity type and countdown or Wizard's Vault progress.
+- Long titles wrap into two centered lines. The countdown holds its place as the seconds tick.
 
 The window keeps its original size. Your shortcuts, API permissions and map settings stay the same.
