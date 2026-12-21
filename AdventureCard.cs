@@ -136,10 +136,11 @@ namespace AdventureGuide
             _body = PixelText.Font(20, 1);
             _digitWidth = _body.MeasureString("0").Width;
             _colonWidth = _body.MeasureString(":").Width;
-            _category = activity.Group ?? activity.Category;
+            _category = AdventurePlanner.CardType(activity);
             _value = activity.Progress ?? item.Metric ??
                 (activity.Category == AdventureCatalog.Meta ? activity.UnscheduledStart : null);
-            _emphasize = activity.Progress != null || item.Scheduled.HasValue || _value == "In season";
+            _emphasize = activity.Progress != null || item.Scheduled.HasValue ||
+                item.Metric == AdventurePlanner.HappeningNow;
             _categoryWidth = _body.MeasureString(_category).Width;
             _countdown = false;
             _lastSecond = -1;

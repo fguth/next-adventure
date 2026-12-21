@@ -22,9 +22,9 @@ namespace AdventureGuide
             Total = total;
         }
 
-        internal string Status => Total == 0 ? "No Wizard's Vault dailies available" :
-            Remaining.Length == 0 ? "Wizard's Vault • All dailies complete" :
-            $"Wizard's Vault • {Remaining.Length} of {Total} left today";
+        internal string Status => Total == 0 ? "No daily objectives are available in the Wizard's Vault." :
+            Remaining.Length == 0 ? "Wizard's Vault • All daily objectives complete" :
+            $"Wizard's Vault • {Total - Remaining.Length}/{Total} daily objectives complete";
 
         internal static WizardVault Read(string json, DateTime day)
         {
@@ -79,7 +79,7 @@ namespace AdventureGuide
         internal bool Failed { get; private set; }
         internal string Status => Failed
             ? (Current == null ? "Wizard's Vault unavailable" : Current.Status + " (last known progress)") + " • Retrying soon"
-            : Current?.Status ?? "Checking Wizard's Vault…";
+            : Current?.Status ?? "Loading Wizard's Vault objectives…";
 
         internal VaultSync(Func<DateTime, CancellationToken, Task<WizardVault>> read) => _read = read;
 

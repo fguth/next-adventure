@@ -1,10 +1,10 @@
 # Quoxdoo's Next Adventure data notes
 
-Version **1.3.7** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes public daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
+Version **1.3.8** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes public daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
 
 | Data | Source and behavior |
 | --- | --- |
-| [World bosses](BOSSES.md) | All 15 IDs on [ArenaNet's roster](https://api.guildwars2.com/v2/worldbosses?ids=all) have routes. New IDs can appear as **Unscheduled** until a route and schedule are available. |
+| [World bosses](BOSSES.md) | All 15 IDs on [ArenaNet's roster](https://api.guildwars2.com/v2/worldbosses?ids=all) have routes. New IDs can appear as **Schedule Unknown** until a route and schedule are available. |
 | [Expansion and Living World routes](METAS.md) | 74 additions include 49 timed activities and 25 that depend on map progress. Public instances and Convergences use the entrance map. |
 | [Start times](TIMERS.md) | The [GW2 Wiki timer data](https://wiki.guildwars2.com/wiki/Widget:Event_timer/data.json?action=raw) can refresh 68 schedules, covering 15 bosses and 53 other activities. Bundled times cover missing or unrecognized entries. |
 | [Daily achievements](DAILY.md) | ArenaNet supplies the rotating public categories and English objectives. Daily cards expire at 00:00 UTC. Fractal tiers for one encounter share a card. |

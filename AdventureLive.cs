@@ -20,12 +20,12 @@ namespace AdventureGuide
         internal AdventureRotation Snapshot { get; private set; } = AdventureRotation.Empty;
 
         internal string DailyStatus => Snapshot.Dailies.Length > 0
-            ? "Today's public achievements • Resets at 00:00 UTC"
-            : _pending != null || !_tried ? "Checking today's adventures…" :
-                "Daily achievements are unavailable. The guide will retry shortly.";
+            ? "Daily achievements reset at 00:00 UTC."
+            : _pending != null || !_tried ? "Loading daily achievements…" :
+                "Daily achievements are unavailable. Retrying shortly.";
 
         internal string ScheduleStatus => Snapshot.Timers.Count == 0
-            ? "Built-in schedules" : "GW2 Wiki schedules with local fallback";
+            ? "Using saved event times." : "Event times from the Guild Wars 2 Wiki.";
 
         // Only the game thread publishes new snapshots, even during rapid tab changes.
         internal bool Tick(bool visible, DateTimeOffset now)

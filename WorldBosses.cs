@@ -8,19 +8,19 @@ namespace AdventureGuide
         {
             new Activity("triple_trouble_wurm", "Triple Trouble", Activity.Boss, 30,
                 73, "Bloodtide Coast", "[&BKoBAAA=]",
-                "Join a squad at Firthside Vigil before the escorts leave.\nFollow one escort and wait for the commander's call.\nSever all three wurm heads within a minute, then kill them.",
+                "Join a squad at Firthside Vigil and follow an escort.\nSever all three wurm heads within a minute of each other.\nDefeat the severed heads before time runs out.",
                 starts: new[] { 60, 240, 480, 750, 1020, 1200 }),
             new Activity("karka_queen", "Karka Queen", Activity.Boss, 15,
                 873, "Southsun Cove", "[&BNUGAAA=]",
-                "Help secure the four settlements on Southsun Cove.\nWatch map chat for the queen's location.\nThrow karka eggs at her to strip her armor.",
+                "Secure all four settlements on Southsun Cove.\nCheck map chat for the Karka Queen's location.\nThrow Karka Eggs at the queen to strip her armor.",
                 starts: new[] { 120, 360, 630, 900, 1080, 1380 }),
             new Activity("drakkar", "Drakkar", Activity.Boss, 35,
                 1343, "Bjora Marches", "[&BDkMAAA=]",
-                "Unlock Bjora Marches in The Icebrood Saga.\nFollow Jhavi from Still Waters Speaking into Drakkar's lair.\nUse crowd control on the claws when the blue bar appears.",
+                "Unlock Bjora Marches through The Icebrood Saga.\nFollow Jhavi from Still Waters Speaking to Drakkar's lair.\nUse control effects on the claws to break the defiance bar.",
                 expansion: "PoF", starts: AdventureCatalog.Every(120, 65)),
             new Activity("mists_and_monsters_titans", "Of Mists and Monsters", Activity.Boss, 25,
                 1554, "Janthir Syntri", "[&BCoPAAA=]",
-                "Split the squad between the two bloodstones.\nFight Decima in the north or Greer in the south.\nFinish both titans within 30 seconds of each other.",
+                "Divide your squad between the two bloodstones.\nFace Decima in the north or Greer in the south.\nDefeat both titans within 30 seconds of each other.",
                 expansion: "JW", starts: AdventureCatalog.Every(120, 30))
         };
 

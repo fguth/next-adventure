@@ -16,20 +16,25 @@ namespace AdventureGuide
                 Festivals.FromNames(["Wintersday"]) == "wintersday" &&
                 Festivals.FromNames(["unknown", "wintersday", "halloween"]) == null,
                 "seasonal activity must be unambiguous");
+            var names = new System.Collections.Generic.Dictionary<int, string>();
             var selected = DailyRotation.Categories("""
                 [{"id":221,"achievements":[{"id":4478},4478]},
                  {"id":98,"achievements":[{"id":1262}]},
                  {"id":79,"achievements":[{"id":771}]},
-                 {"id":88,"achievements":[{"id":19},{"id":21}]},
+                 {"id":88,"name":"Daily Fractals","achievements":[{"id":19},{"id":21}]},
                  {"id":367,"achievements":[{"id":1840}]}]
-                """, "wintersday");
+                """, "wintersday", names);
             Require(selected.Keys.ToHashSet().SetEquals([221, 98, 88]), "only the active festival and public objectives");
             var daily = DailyRotation.Read(selected, """
                 [{"id":4478,"name":"Daily Racer: Infernal Leap","requirement":"Complete laps in Mount Maelstrom."},
                  {"id":1262,"name":"Winter Wonderland Winner","requirement":"Complete the jumping puzzle."},
                  {"id":19,"name":"Daily Tier 1 Silent Surf","requirement":"Complete Silent Surf."},
                  {"id":21,"name":"Daily Tier 4 Silent Surf","requirement":"Complete Silent Surf."}]
-                """, "wintersday");
+                """, "wintersday", names);
+            var fractal = daily.Single(a => a.Id == "daily-19");
+            Require(AdventurePlanner.CardType(fractal) == "Fractals of the Mists" &&
+                fractal.More == "Daily Fractals\nDaily Tier 1 Silent Surf\nComplete Silent Surf.",
+                "the tooltip preserves the in-game achievement category, name and objective");
             Require(daily.Length == 3 && daily.All(a => AdventureWaypoints.For(a) != null), "race, festival and grouped fractal");
             Require(daily.Single(a => a.Id == "daily-4478").MapId == 39, "race waypoint");
             var more = AdventureRotation.DiscoverBosses("""
@@ -47,10 +52,13 @@ namespace AdventureGuide
             var live = new AdventureRotation(date, "wintersday", daily, timers, more, count);
             var activities = AdventurePlanner.Rank(null, 0, start, AdventureType.All, live);
             var festivals = AdventurePlanner.Rank(null, 0, start, AdventureType.Festivals, live);
+            Require(activities.Count(t => t.Badge == "Happening Now") == 1 &&
+                activities.Single(t => t.Id == "boss-new_boss").Badge == "Schedule Unknown",
+                "only the active festival should be labeled as happening now");
             Require(festivals.Count == 7 && festivals[0].Id == "wintersday" &&
                 festivals[1].Id == "daily-1262", "current festival and its dailies lead the seasonal tab");
             Require(activities.Single(t => t.Id == "dry-top").Scheduled == start.AddMinutes(41) &&
-                activities.Single(t => t.Id == "wintersday").Badge == "In season" &&
+                activities.Single(t => t.Id == "wintersday").Badge == "Happening Now" &&
                 !activities.Any(t => t.Id == "halloween") && activities.Any(t => t.Id == "boss-new_boss"),
                 "live timer, active season and API discovery");
             var expires = start.AddDays(1);

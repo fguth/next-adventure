@@ -54,18 +54,18 @@ namespace AdventureGuide
                 AdventurePlanner.StartLabel(start, start.AddHours(-1)) == "1:00:00" &&
                 AdventurePlanner.StartLabel(start, start.AddSeconds(-3599)) == "59:59",
                 "hour countdown and transition to minutes");
-            Require(AdventurePlanner.StartLabel(start, start) == "Due now" &&
-                AdventurePlanner.StartLabel(start, start.AddSeconds(59)) == "Due now" &&
-                AdventurePlanner.StartLabel(start, start.AddMinutes(1)) == $"At {start.ToLocalTime():HH:mm}",
+            Require(AdventurePlanner.StartLabel(start, start) == "Starting Now" &&
+                AdventurePlanner.StartLabel(start, start.AddSeconds(59)) == "Starting Now" &&
+                AdventurePlanner.StartLabel(start, start.AddMinutes(1)) == $"Scheduled for {start.ToLocalTime():HH:mm}",
                 "scheduled minute and elapsed start time");
             var reset = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero).ToOffset(TimeSpan.FromHours(-5));
             Require(AdventurePlanner.ResetClock(reset.AddMilliseconds(-1)) == "00:00:01" &&
                 AdventurePlanner.ResetClock(reset) == "24:00:00" &&
                 AdventurePlanner.ResetClock(reset.AddSeconds(1)) == "23:59:59", "daily reset uses UTC");
-            Require(AdventureCatalog.ById["silverwastes"].UnscheduledStart == "Map dependent" &&
+            Require(AdventureCatalog.ById["silverwastes"].UnscheduledStart == "Start Time Varies" &&
                 AdventureCatalog.ById["bandithaunt"].UnscheduledStart == "Anytime", "untimed card labels");
             Require(AdventurePlanner.Rank(null, 0, start.AddSeconds(59)).Single(t => t.Id == shaman.Id)
-                .Reason.Contains("Scheduled now"),
+                .Reason.Contains("Starting Now"),
                 "scheduled minute");
             Require(AdventurePlanner.Rank(null, 0, start.AddMinutes(1), AdventureType.Bosses)
                 .Single(a => a.Id == shaman.Id).Scheduled == start.AddHours(2),
@@ -114,7 +114,7 @@ namespace AdventureGuide
             Require(progress.Any(a => a.Id == "drakkar") && !progress.Any(a => a.Id == "mists_and_monsters_titans"),
                 "Path of Fire boss access is separate from Janthir Wilds");
             Require(!progress.Any(a => a.Id == "griffon"), "missing mount");
-            Require(progress.Single(a => a.Id == "megadestroyer").Reason.Contains("egg list"),
+            Require(progress.Single(a => a.Id == "megadestroyer").Reason.Contains("Skyscale Egg Infusions"),
                 "boss and collection crossover");
             profile.Completed.UnionWith(new[] { 6984, 6993, 7134 });
             var final = AdventurePlanner.Rank(profile, 1510, now, AdventureType.Explore).First();
@@ -147,15 +147,22 @@ namespace AdventureGuide
 
         private static void CheckTypes()
         {
+            foreach (var (id, label) in new[] {
+                ("the_shatterer", "World Boss"), ("chak", "Meta-Event"), ("pinata", "Group Event"),
+                ("convergence-nayos", "Convergence"), ("dragonstorm", "Public Instance"),
+                ("fly-by-night", "Adventure"), ("clarent", "Mastery Insight"), ("tengu", "Jumping Puzzle"),
+                ("lakeside", "Roller Beetle Race"), ("griffon", "Griffon Race") })
+                Require(AdventurePlanner.CardType(AdventureCatalog.ById[id]) == label, "Card type for " + id);
+
             var categories = new Dictionary<AdventureType, string[]>
             {
                 [AdventureType.Bosses] = [Activity.Boss],
-                [AdventureType.Events] = [AdventureCatalog.Meta, "Buried chests", "Group bounties"],
+                [AdventureType.Events] = [AdventureCatalog.Meta, "Treasure Hunt", "Bounty"],
                 [AdventureType.Festivals] = [Activity.Festival],
                 [AdventureType.Puzzles] = [AdventureCatalog.Jump],
-                [AdventureType.Races] = ["Beetle race", "Griffon race"],
+                [AdventureType.Races] = ["Roller Beetle Race", "Griffon Race"],
                 [AdventureType.Mastery] = [AdventureCatalog.Insight],
-                [AdventureType.Explore] = ["Skyscale unlock", "Mini-dungeon", "Vista sprint", "Cave exploration"]
+                [AdventureType.Explore] = ["Skyscale Collection", "Mini-Dungeon", "Vista", "Exploration"]
             };
             foreach (var a in AdventureCatalog.All)
                 Require(categories[AdventurePlanner.TypeFor(a)].Contains(a.Category), a.Id + " in wrong tab");

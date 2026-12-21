@@ -31,7 +31,7 @@ for (int minute = 0; minute < 1440; minute++)
     // Simultaneous events still need a countdown or a start label.
     foreach (var cover in all.Take(AdventureCarousel.Capacity))
         PackageTests.Require(cover.Scheduled is DateTimeOffset start &&
-            (start > now || AdventurePlanner.StartLabel(start, now) == "Due now"),
+            (start > now || AdventurePlanner.StartLabel(start, now) == "Starting Now"),
             $"Missing opening countdown on {cover.Id} at minute {minute}");
     foreach (var type in types)
     {

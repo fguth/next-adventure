@@ -24,9 +24,9 @@ namespace AdventureGuide
             _toggle = settings.DefineSetting("Toggle",
                 new KeyBinding(ModifierKeys.Ctrl | ModifierKeys.Shift, Keys.A), () => $"Toggle {Name}");
             _mapKey = settings.DefineSetting("WorldMapKey", new KeyBinding(Keys.M),
-                () => "GW2 world map shortcut", () => "Match the World Map binding in GW2. Clear to open the map yourself.");
-            _centerMap = settings.DefineSetting("CenterWaypoint", true, () => "Center waypoint on Show on map",
-                () => "Pan and zoom the world map. Turn off to show the marker alone.");
+                () => "World Map Key", () => "Use your World Map key from Control Options. Clear this binding to open the map yourself.");
+            _centerMap = settings.DefineSetting("CenterWaypoint", true, () => "Center Map on Waypoint",
+                () => "Pan and zoom to the waypoint when you select Show on Map. Turn this off to show only the marker.");
             var local = settings.AddSubCollection("Local", renderInUi: false, lazyLoaded: false);
             local.DefineSetting("Minutes", 30); // Retain the former preference for older builds.
         }

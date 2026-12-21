@@ -47,14 +47,27 @@ namespace AdventureGuide
 
     internal static class AdventurePlanner
     {
+        internal const string StartingNow = "Starting Now";
+        internal const string HappeningNow = "Happening Now";
+
+        // The Events tab also contains encounters with a more specific name in GW2.
+        internal static string CardType(Activity activity) => activity.Id switch
+        {
+            "convergence-balrior" or "convergence-nayos" or "convergence-nexus" => "Convergence",
+            "marionette" or "lions-arch" or "nightmares" or "dragonstorm" => "Public Instance",
+            "target-practice" or "fly-by-night" => "Adventure",
+            "jade-maw" or "ember-bay" or "pinata" or "doppelganger" or "branded-shatterer" => "Group Event",
+            _ => activity.Group ?? activity.Category
+        };
+
         internal static AdventureType TypeFor(Activity activity) => activity.Category switch
         {
             Activity.Boss => AdventureType.Bosses,
             Activity.Festival => AdventureType.Festivals,
             Activity.Daily => AdventureType.Daily,
-            AdventureCatalog.Meta or "Buried chests" or "Group bounties" => AdventureType.Events,
+            AdventureCatalog.Meta or "Treasure Hunt" or "Bounty" => AdventureType.Events,
             AdventureCatalog.Jump => AdventureType.Puzzles,
-            Activity.Race or "Griffon race" => AdventureType.Races,
+            Activity.Race or "Griffon Race" => AdventureType.Races,
             AdventureCatalog.Insight => AdventureType.Mastery,
             _ => AdventureType.Explore
         };
@@ -65,7 +78,7 @@ namespace AdventureGuide
             long seconds = start.ToUnixTimeSeconds() - now.ToUnixTimeSeconds();
             if (seconds >= 3600) return $"{seconds / 3600}:{seconds / 60 % 60:D2}:{seconds % 60:D2}";
             if (seconds > 0) return $"{seconds / 60:D2}:{seconds % 60:D2}";
-            return seconds > -60 ? "Due now" : $"At {start.ToLocalTime():HH:mm}";
+            return seconds > -60 ? StartingNow : $"Scheduled for {start.ToLocalTime():HH:mm}";
         }
 
         internal static string ResetClock(DateTimeOffset now)
@@ -87,7 +100,7 @@ namespace AdventureGuide
                 bool festival = a.Category == Activity.Festival;
                 bool active = festival && live.Festival == a.Id;
                 if (type == AdventureType.All && festival && !active) continue;
-                bool festivalDaily = a.Category == Activity.Daily && a.Group == "Festival daily";
+                bool festivalDaily = a.Category == Activity.Daily && a.Group == DailyRotation.FestivalDaily;
                 if (type != AdventureType.All && TypeFor(a) != type &&
                     !(type == AdventureType.Festivals && festivalDaily)) continue;
                 if (a.Achievement != 0 && player.Done(a.Achievement)) continue;
@@ -105,23 +118,25 @@ namespace AdventureGuide
                 if (a.MapId > 0 && a.MapId == mapId)
                 {
                     if (a.Category != Activity.Daily) score += 80;
-                    reasons.Add("Here");
+                    reasons.Add("Current Map");
                 }
-                reasons.Add(a.Group ?? a.Category);
-                if (a.Group != null) reasons.Add(a.Category);
-                if (starts != null)
+                reasons.Add(CardType(a));
+                DateTimeOffset? scheduled = starts == null ? (DateTimeOffset?)null :
+                    new DateTimeOffset(utc.Date.AddMinutes(minute + wait));
+                if (scheduled.HasValue)
                 {
-                    reasons.Add(wait == 0 ? "Scheduled now" : $"In {wait} min");
+                    reasons.Add(wait == 0 ? StartingNow : $"Starts at {scheduled.Value.ToLocalTime():HH:mm}");
                     // A boss kill can earn an egg infusion too, if that objective is still open.
                     if (a.Category == Activity.Boss && player.Count(6984) > 0 && !player.Done(6984))
                     {
-                        reasons.Add("Check egg list");
+                        reasons.Add("Skyscale Egg Infusions");
                         score += 12;
                     }
                 }
                 if (a.Expansion != null && player.Access == null)
                 {
-                    reasons.Add(a.Expansion);
+                    string expansion = ExpansionName(a.Expansion);
+                    if (!reasons.Contains(expansion)) reasons.Add(expansion);
                     if (a.Category != Activity.Daily) score -= 25;
                 }
                 int current = player.Count(a.Achievement);
@@ -136,12 +151,11 @@ namespace AdventureGuide
                     score += 8;
 
                 string hint = HintFor(a, player);
-                DateTimeOffset? scheduled = starts == null ? (DateTimeOffset?)null :
-                    new DateTimeOffset(utc.Date.AddMinutes(minute + wait));
-                string badge = festival ? (active ? "In season" : "Seasonal") :
-                    a.Category == Activity.Boss && starts == null ? "Unscheduled" : null;
-                if (a.More != null) reasons.Add(a.More);
-                var trip = new Recommendation(a, hint, string.Join("  •  ", reasons), scheduled, badge);
+                string badge = festival ? (active ? HappeningNow : "Seasonal") :
+                    a.Category == Activity.Boss && starts == null ? "Schedule Unknown" : null;
+                var note = string.Join("  •  ", reasons);
+                if (a.More != null) note += "\n" + a.More;
+                var trip = new Recommendation(a, hint, note, scheduled, badge);
                 choices.Add((trip, score));
             }
 
@@ -150,6 +164,17 @@ namespace AdventureGuide
             return choices.OrderBy(x => x.Trip.Scheduled ?? DateTimeOffset.MaxValue)
                 .ThenByDescending(x => x.Score).Select(x => x.Trip).ToArray();
         }
+
+        private static string ExpansionName(string expansion) => expansion switch
+        {
+            "HoT" => "Heart of Thorns",
+            "PoF" => "Path of Fire",
+            "EoD" => "End of Dragons",
+            "SotO" => "Secrets of the Obscure",
+            "JW" => "Janthir Wilds",
+            "VoE" => "Visions of Eternity",
+            _ => "Expansion Required"
+        };
 
         private static bool HasAccess(HashSet<string> access, string expansion)
         {
@@ -173,15 +198,15 @@ namespace AdventureGuide
         private static string SkyscaleTip(AdventureProfile player, string start)
         {
             if (player.Done(6984) && player.Done(6993) && player.Done(7134))
-                return "Check Rising Spirits in Flight Training.\nReturn to Dyanne at the Beacon of Ages with all three collections complete.";
+                return "Train Rising Spirits in the Flight Training mastery track.\nReturn to Skyscale Trainer Dyanne at the Beacon of Ages.";
             if (player.Count(6984) > 0 && !player.Done(6984))
-                return "Check Egg Infusions for missing entries.\nDefeat world bosses or revive allies as the list requires.\nReturn the completed list to Dyanne.";
+                return "Open Skyscale Egg Infusions in the Achievements panel.\nSelect a missing infusion and follow its hint.\nReturn to Dyanne when the collection is complete.";
             if (player.Count(6993) > 0 && !player.Done(6993))
-                return "Check Growing Comforts before buying supplies.\nIf you still need the treat, bring 12 Pieces of Skyscale Food to Dyanne.";
+                return "Check Skyscale Growing Comforts for missing items.\nFor the Skyscale Treat, bring Dyanne 12 Pieces of Skyscale Food.";
             if (player.Count(7134) > 0 && !player.Done(7134))
-                return "Check Saddle Materials for missing parts.\nVisit provisioners at Wizard's Ascent, Droknar's Light or Rata Novus.";
+                return "Open Skyscale Saddle Materials in the Achievements panel.\nCheck each missing item for its Faction Provisioner.";
             if (player.Count(7225) > 0)
-                return "Review A New Friend in your achievements.\nBring an abandoned egg to Dyanne at the Beacon of Ages.\nTrain Rising Spirits while working on her three collections.";
+                return "Open A New Friend in the Achievements panel.\nCheck which of Dyanne's collections you still need.\nTrain Rising Spirits in the Flight Training mastery track.";
             return start;
         }
     }

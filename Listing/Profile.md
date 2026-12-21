@@ -1,16 +1,16 @@
-**What starts next in Tyria?** Compare countdowns, check play time and find your starting waypoint.
+**What starts next in Tyria?** See when an event starts, how long it takes and where to join.
 
 ![Quoxdoo's Next Adventure open in Guild Wars 2 with The Shatterer selected](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/in-game.png)
 
 *Rendered preview over a gameplay screenshot with sample times.*
 
-Press **Ctrl+Shift+A** or click the compass. **All** puts upcoming starts first. Choose a tab and use the arrows or mouse wheel to explore **126 illustrated adventures**, from world bosses and expansion metas to seasonal festivals and beetle races.
+Press **Ctrl+Shift+A** or click the compass. **All** shows the next scheduled events first. Choose a tab and use the arrows or mouse wheel to explore **126 illustrated adventures**, from world bosses and meta-events to festivals and roller beetle races.
 
-## Catch The Shatterer
+## Battle The Shatterer
 
-Open [Bosses](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/bosses.png) and select the dragon. The cover counts down to the fight. Plan on about 15 minutes for the encounter.
+Open [World Bosses](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/bosses.png) and select the dragon. The cover counts down to the fight. Plan on about 15 minutes for the encounter.
 
-Choose **Show on map** and follow the gold arrow to Lowland Burns. Click the waypoint in GW2 to travel, or its name in the guide to copy the chat link.
+Choose **Show on Map** and follow the gold arrow to Lowland Burns. Click the waypoint in GW2 to travel, or its name in the guide to copy the chat link.
 
 ## Finish today's objectives
 
@@ -24,7 +24,7 @@ The guide checks about once a minute while open. Completed objectives disappear 
 
 ## Map and account settings
 
-The map pans and zooms automatically. Click, drag or scroll to take over. Disable **Center waypoint on Show on map** for the marker alone. Match **GW2 world map shortcut** to your binding or clear it to open the map manually.
+The map pans and zooms automatically. Click, drag or scroll to take over. Disable **Center Map on Waypoint** for the marker alone. Match **World Map Key** to your binding or clear it to open the map manually.
 
 Timers, waypoints and public dailies work without an API key. **Account** checks expansions, **Unlocks** checks mounts and **Progression** adds achievement tips. Account details stay in memory.
 

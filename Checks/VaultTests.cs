@@ -26,6 +26,9 @@ namespace AdventureGuide
             var day = now.UtcDateTime.Date;
             var vault = WizardVault.Read(Objectives, day);
             var remaining = vault.Remaining.Single();
+            var fish = VaultGuide.Card(77, "Catch 5 Fish", "PvE", 2, 5, 10);
+            Require(fish.Title == "Catch 5 Fish" && !fish.Hint.Contains(fish.Title) && fish.Hint.Length > 0,
+                "short Vault objectives are shown once, with the actual tip beneath the card");
             Require(vault.Total == 5 && remaining.Id == "vault-3" && remaining.Progress == "6/10" &&
                 remaining.Detail.Contains("10 Astral Acclaim") && !remaining.Detail.Contains(remaining.Progress) &&
                 remaining.Group == "Wizard's Vault" &&
@@ -36,7 +39,7 @@ namespace AdventureGuide
                     AdventureCatalog.ById["tengu"].Cover,
                 "regional objectives should reuse the corresponding adventure portraits");
             var completed = WizardVault.Read(Objectives.Replace("current\":6", "current\":10"), day);
-            Require(completed.Remaining.Length == 0 && completed.Status.Contains("All dailies complete"),
+            Require(completed.Remaining.Length == 0 && completed.Status.Contains("All daily objectives complete"),
                 "all complete before reward claim");
             var empty = WizardVault.Read("""{"objectives":[]}""", day);
             Require(empty.Total == 0 && !empty.Status.Contains("complete"), "missing rotation is not completion");
@@ -50,7 +53,7 @@ namespace AdventureGuide
             }
 
             var activity = new Activity("daily-3", "Festival", Activity.Daily, 0, 0, "Tyria", null, "Tip",
-                group: "Festival daily");
+                group: DailyRotation.FestivalDaily);
             var live = new AdventureRotation(day, "wintersday", [activity]);
             var merged = vault.PrependTo(live);
             var daily = AdventurePlanner.Rank(new AdventureProfile { Completed = [3] }, 0, now, AdventureType.Daily, merged);

@@ -52,13 +52,14 @@ namespace AdventureGuide
                 }
                 string categoryData = await Read(Api + "achievements/categories?v=latest&lang=en&ids=" +
                     string.Join(",", categories), token, day).ConfigureAwait(false);
-                var selected = DailyRotation.Categories(categoryData, festival);
+                var names = new Dictionary<int, string>();
+                var selected = DailyRotation.Categories(categoryData, festival, names);
                 var ids = selected.Values.SelectMany(a => a).Distinct().Take(200).ToArray();
                 if (ids.Length > 0)
                 {
                     string items = await Read(Api + "achievements?lang=en&ids=" + string.Join(",", ids),
                         token).ConfigureAwait(false);
-                    daily = DailyRotation.Read(selected, items, festival);
+                    daily = DailyRotation.Read(selected, items, festival, names);
                 }
             }
             catch (Exception)

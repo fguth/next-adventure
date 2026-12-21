@@ -1,6 +1,6 @@
-## Quoxdoo's Next Adventure 1.3.7
+## Quoxdoo's Next Adventure 1.3.8
 
-- Each card now has its own lightly brushed edges. The fine rectangular outline is gone.
-- All 142 paintings from 1.3.6 keep their quieter centers, with the category, title and time in the same positions.
+- **Starting Now** marks the scheduled start of an event. **Happening Now** marks an active festival. Events that depend on map progress show **Start Time Varies**.
+- Find **World Bosses**, **Jumping Puzzles** and **Mastery Insights** by name. Daily cards use Wizard’s Vault objectives and show the full achievement name when you hover over the map name.
 
 Your shortcuts, API permissions and map settings stay the same.

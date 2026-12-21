@@ -17,7 +17,7 @@ namespace AdventureGuide
         [Flags]
         private enum Access { None = 0, Account = 1, Unlocks = 2, Progression = 4 }
 
-        private const string Local = "Local guide • Account access is optional";
+        private const string Local = "Connect your account in Blish HUD to see your progress.";
         private const string VaultPath = "/v2/account/wizardsvault/daily";
         private static readonly Logger Log = Logger.GetLogger<AdventureAccount>();
         private readonly VaultSync _vault;
@@ -40,7 +40,7 @@ namespace AdventureGuide
         public AdventureProfile Profile => Volatile.Read(ref _tokenChanged) == 0 ? _current : new AdventureProfile();
         internal WizardVault Vault => Volatile.Read(ref _tokenChanged) == 0 ? _vault.Current : null;
         internal string VaultStatus => (_access & Access.Progression) != 0 && Volatile.Read(ref _tokenChanged) == 0
-            ? _vault.Status : "Wizard's Vault needs Account and Progression in Blish HUD.";
+            ? _vault.Status : "Enable Account and Progression in Blish HUD to see your Wizard's Vault objectives.";
         public string Status { get; private set; } = Local;
         public int Revision { get; private set; }
 
@@ -72,7 +72,7 @@ namespace AdventureGuide
             {
                 Reset();
                 _access = access;
-                Status = access == Access.None ? Local : "Checking account progress…";
+                Status = access == Access.None ? Local : "Loading account progress…";
             }
             if (access == Access.None) return;
             if ((access & Access.Progression) != 0)
@@ -151,8 +151,8 @@ namespace AdventureGuide
             if (profile.Access != null) parts.Add("expansions");
             if (profile.Mounts != null) parts.Add("mounts");
             if (profile.Completed != null) parts.Add("achievements");
-            return parts.Count == 0 ? "Local guide • Account unavailable, retrying soon"
-                : "Using " + string.Join(", ", parts);
+            return parts.Count == 0 ? "Account progress is unavailable. Retrying shortly."
+                : "Account filters • " + string.Join(", ", parts);
         }
 
         private async Task<AdventureProfile> ReadAsync(Access access, CancellationToken cancel)

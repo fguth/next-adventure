@@ -69,7 +69,7 @@ namespace AdventureGuide
                 var title = string.Join(" ", id.Split('_').Where(s => s.Length > 0)
                     .Select(s => char.ToUpperInvariant(s[0]) + s.Substring(1)));
                 return new Activity("boss-" + id, DailyRotation.Short(title), Activity.Boss, 0,
-                    0, "Tyria", null, "New entry in the world boss roster.\nCheck the in-game map for a start location.",
+                    0, "Tyria", null, "Check the world map for this world boss.\nLook for a squad in the Looking for Group panel.",
                     cover: "daily-hunt", more: title);
             }).ToArray();
         }
@@ -77,6 +77,7 @@ namespace AdventureGuide
 
     internal static class DailyRotation
     {
+        internal const string FestivalDaily = "Festival Daily";
         internal const string GroupPath = "achievements/groups/18DB115A-8637-4290-A636-821362A3C4A8";
         internal static readonly int[] Defaults = { 88, 221, 238, 243, 321, 330, 475 };
 
@@ -85,7 +86,8 @@ namespace AdventureGuide
                 .Where(id => id > 0).Distinct().Take(40).ToArray();
 
         // Request the current schema. Legacy responses contain plain integer IDs.
-        internal static Dictionary<int, int[]> Categories(string json, string festival)
+        internal static Dictionary<int, int[]> Categories(string json, string festival,
+            Dictionary<int, string> names = null)
         {
             var result = new Dictionary<int, int[]>();
             foreach (var item in JArray.Parse(json).OfType<JObject>())
@@ -99,7 +101,10 @@ namespace AdventureGuide
                 if (!(item["achievements"] is JArray rows)) continue;
                 var ids = rows.Select(row => row.Type == JTokenType.Integer ? (int)row : (int?)row["id"] ?? 0)
                     .Where(n => n > 0).Distinct().Take(40).ToArray();
-                if (ids.Length > 0) result[id] = ids;
+                if (ids.Length == 0) continue;
+                result[id] = ids;
+                var name = Clean(item["name"]);
+                if (names != null && name.Length > 0 && name.Length <= 80) names[id] = name;
             }
             return result;
         }
@@ -142,21 +147,22 @@ namespace AdventureGuide
         private static (string group, string art, string expansion) Info(int category, string festival)
         {
             if (Festivals.FromDailyCategories(new[] { category }) == festival && festival != null)
-                return ("Festival daily", festival, null);
+                return (FestivalDaily, festival, null);
             switch (category)
             {
-                case 88: return ("Fractal", "daily-fractal", null);
-                case 221: return ("Beetle race", "daily-racing", null);
-                case 238: return ("Living World 3", "daily-lw3", "HoT");
-                case 243: return ("Living World 4", "daily-lw4", "PoF");
-                case 321: return ("Cantha", "daily-eod", "EoD");
-                case 330: return ("Icebrood Saga", "daily-ibs", "PoF");
-                case 475: return ("Raid bounty", "daily-raid", null);
+                case 88: return ("Fractals of the Mists", "daily-fractal", null);
+                case 221: return (Activity.Race, "daily-racing", null);
+                case 238: return ("Living World Season 3", "daily-lw3", "HoT");
+                case 243: return ("Living World Season 4", "daily-lw4", "PoF");
+                case 321: return ("End of Dragons", "daily-eod", "EoD");
+                case 330: return ("The Icebrood Saga", "daily-ibs", "PoF");
+                case 475: return ("Raid Bounty", "daily-raid", null);
                 default: return ("Daily", "daily-quest", null);
             }
         }
 
-        internal static Activity[] Read(Dictionary<int, int[]> groups, string achievements, string festival)
+        internal static Activity[] Read(Dictionary<int, int[]> groups, string achievements, string festival,
+            IReadOnlyDictionary<int, string> names = null)
         {
             var items = JArray.Parse(achievements).OfType<JObject>()
                 .Where(item => item["id"]?.Type == JTokenType.Integer).ToDictionary(item => (int)item["id"]);
@@ -166,6 +172,9 @@ namespace AdventureGuide
             {
                 int category = pair.Key;
                 var (label, art, expansion) = Info(category, festival);
+                // Retain the full achievement category from the Hero panel in the tooltip.
+                string section = names != null && names.TryGetValue(category, out string fullName)
+                    ? fullName + "\n" : "";
                 var entries = pair.Value.Where(items.ContainsKey).Select(id => items[id]).ToArray();
                 string context = string.Join(" ", entries.Select(item => Clean(item["name"]) + " " + Clean(item["requirement"])));
                 var distinct = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -176,6 +185,7 @@ namespace AdventureGuide
                     string name = Clean(item["name"]);
                     if (!seen.Add(id) || name.Length < 2 || id == 4482 || id == 6328) continue;
                     string requirement = Clean(item["requirement"]);
+                    string original = requirement;
                     int goal = (int?)item["tiers"]?.First?["count"] ?? 0;
                     string title = Regex.Replace(name, @"^(?:Daily (?:Bonus Rewards: |Racer: |Tier [1-4] )?|Raid Bounty: )", "");
                     var route = DailyRoutes.Destination(category, name, requirement, context);
@@ -188,14 +198,13 @@ namespace AdventureGuide
                             title = title.Replace("Recommended Fractal-", "Recommended ");
                             requirement = "Choose " + title.Substring(12).ToLowerInvariant() + " at the fractal console.";
                         }
-                        else requirement = "Select " + title + " at a tier your party can complete.";
+                        else requirement = "Choose " + title + " at the fractal console.";
                         tip = requirement;
-                        requirement = "Enter the Fractals of the Mists portal near Fort Marriner.";
+                        requirement = "Enter the Fractals of the Mists at Fort Marriner in Lion's Arch.";
                     }
-                    else if (category == 475) tip = "Find a squad and check its selected encounter before joining.";
                     else if (category == 221)
                     {
-                        tip = "Bring a roller beetle or rent one at the course.";
+                        tip = "Mount your roller beetle or rent one at the course.";
                         if (requirement.Contains(" (")) requirement = requirement.Split('(')[0].TrimEnd();
                     }
                     else if (category == 238 && title.Contains(": ")) title = title.Substring(title.IndexOf(": ", StringComparison.Ordinal) + 2);
@@ -205,8 +214,22 @@ namespace AdventureGuide
                         requirement = "Enter Winter Wonderland from the Crown Pavilion.";
                     }
                     if (title.Length < 2 || !distinct.Add(category == 88 ? title : requirement.Length > 0 ? requirement : title)) continue;
-                    if (requirement.Length == 0) requirement = "Check " + name + " in the Achievements panel.";
-                    if (goal > 1 && !Regex.IsMatch(requirement, @"\b" + goal + @"\b")) tip = "Target for this daily • " + goal;
+                    string group = label;
+                    const string mission = " Dragon Response Mission";
+                    if (category == 330 && title.Length > mission.Length && title.EndsWith(mission, StringComparison.Ordinal))
+                    {
+                        group = "Dragon Response Mission";
+                        title = title.Substring(0, title.Length - mission.Length);
+                    }
+                    if (requirement.Length == 0) requirement = "Open the Hero panel and find " + name + " under Achievements.";
+                    if (category == 475)
+                    {
+                        tip = requirement;
+                        requirement = "Join a raid squad in Looking for Group.";
+                    }
+                    string detail = "Daily Achievement";
+                    if (goal > 1 && !Regex.IsMatch(original, @"\b" + goal + @"\b"))
+                        detail += $"  •  Target {goal}";
                     string cover = art;
                     if (Regex.IsMatch(title, "Wonderland|Snowfall|Snowball|Snowmen")) cover = "daily-ice";
                     else if (Regex.IsMatch(title, "Gift|Present|Donation")) cover = "daily-gifts";
@@ -221,7 +244,8 @@ namespace AdventureGuide
                         cover = route.Cover.Substring(7, route.Cover.Length - 11);
                     var activity = new Activity("daily-" + id, Short(title), Activity.Daily, 0,
                         route?.MapId ?? 0, map, route?.Waypoint, Steps(requirement, tip),
-                        expansion: expansion, cover: cover, group: label, more: name + "\n" + requirement);
+                        expansion: expansion, cover: cover, group: group,
+                        more: section + name + (original.Length > 0 ? "\n" + original : ""), detail: detail);
                     // Interleave categories so that the first page offers different kinds of play.
                     rows.Add((activity, index++, category));
                 }

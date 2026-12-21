@@ -12,24 +12,24 @@
 
 Press **Ctrl+Shift+A** or click the compass. Use the mouse wheel or arrows to browse **126 illustrated adventures**. Choose a tab for the type of activity you want. Select a cover for directions.
 
-| Catch The Shatterer | Finish today's objectives |
+| Battle The Shatterer | Finish today's objectives |
 | --- | --- |
 | ![The Shatterer's countdown and the route to Lowland Burns](Listing/bosses.png) | ![Daily cards with sample Wizard's Vault progress](Listing/daily.png) |
 | The cover counts down to the fight. Allow about 15 minutes for the encounter, plus travel time. | With **Account** and **Progression**, unfinished [Wizard's Vault objectives](DAILY.md) appear first with progress and Astral Acclaim. |
 
-- [All](Listing/adventures.png) puts upcoming starts first. **Bosses** and **Events** cover [15 world bosses](BOSSES.md) and [74 event routes](METAS.md) across expansions, Living World, public instances and Convergences.
+- [All](Listing/adventures.png) shows the next scheduled events first. **World Bosses** and **Events** cover [15 world bosses](BOSSES.md) and [74 event routes](METAS.md) across expansions, Living World, public instances and Convergences.
 - **Daily** shows [public achievements](DAILY.md#public-achievements) and Vault progress on the cards. Look beside the map name for the shared reset countdown. Hover over the map name for the full objective or the tab for Vault status.
 - Browse [six festivals](FESTIVALS.md), jumping puzzles, [races](Listing/races.png), mastery insights and a skyscale route at your own pace.
 
 ## Find the starting waypoint
 
-Choose **Show on map** and follow the gold arrow. Click the waypoint in GW2 to travel, or the **waypoint name** in the guide to copy its chat link. Daily cards suggest a starting point when available.
+Choose **Show on Map** and follow the gold arrow. Click the waypoint in GW2 to travel, or the **waypoint name** in the guide to copy its chat link. Daily cards suggest a starting point when available.
 
 <details>
 <summary>Map controls and shortcuts</summary>
 
-- Match **GW2 world map shortcut** to your binding (default **M**) or clear it to open the map manually.
-- By default, the module reads the map position through Blish HUD and simulates drag and scroll inputs to pan and zoom. Click, drag or scroll to take over. Turn off **Center waypoint on Show on map** for the marker alone.
+- Match **World Map Key** to your binding (default **M**) or clear it to open the map manually.
+- By default, the module reads the map position through Blish HUD and simulates drag and scroll inputs to pan and zoom. Click, drag or scroll to take over. Turn off **Center Map on Waypoint** for the marker alone.
 
 An arrow at the screen edge points toward the waypoint. If the icon is missing, check your map layer. GW2 determines which waypoints are unlocked and uncontested. The guide never clicks a waypoint, confirms a fee or sends chat.
 
@@ -50,11 +50,11 @@ The guide checks your Vault when authorized, then about once a minute while open
 <details>
 <summary>How schedules and public dailies update</summary>
 
-Of 74 event routes, 49 have fixed starts and 25 depend on your map instance. The clock below the title counts down to the start. **Due now** marks the scheduled minute. Timers tick every second. The guide reorders cards every minute and preserves your selection while available. Allow extra time for queues.
+Of 74 event routes, 49 have fixed starts and 25 show **Start Time Varies** because they depend on map progress. The clock below the title counts down to the start. **Starting Now** marks the scheduled minute. Timers tick every second. The guide reorders cards every minute and preserves your selection while available. Allow extra time for queues.
 
 At startup and every six hours while open, the guide checks ArenaNet's boss roster and [68 GW2 Wiki schedules](TIMERS.md). Built-in times work offline. Public dailies refresh at startup, at UTC reset and every 30 minutes while open. Overdue checks run when you reopen the guide.
 
-Tiers of the same fractal share a card. Active festivals appear in **All**, with their daily achievements in both **Festivals** and **Daily**.
+Tiers of the same fractal share a card. Active festivals appear in **All** as **Happening Now**, with their daily achievements in both **Festivals** and **Daily**.
 
 See [data sources and artwork](SOURCES.md) for API requests, waypoint coordinates and all 142 AI-generated covers.
 

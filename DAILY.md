@@ -4,7 +4,7 @@
 
 ## Personal Wizard's Vault objectives
 
-Grant **Account** and **Progression** to Quoxdoo's Next Adventure in Blish HUD. Hover over **Daily** to see how many objectives remain. The number on each Vault card shows your progress. Select a card to see how much Astral Acclaim it awards.
+Grant **Account** and **Progression** to Quoxdoo's Next Adventure in Blish HUD. Hover over **Daily** to see how many objectives you’ve completed. The number on each Vault card shows your progress. Select a card to see how much Astral Acclaim it awards.
 
 [WizardVault.cs](WizardVault.cs) uses [your daily objectives](https://wiki.guildwars2.com/wiki/API%3A2/account/wizardsvault/daily). A card disappears when you reach its target or claim its reward. Even after you unlock the daily chest, any unfinished objectives remain visible. Claim rewards in GW2. Weekly and special objectives stay in the game.
 
@@ -14,7 +14,7 @@ The guide checks once when authorized, then about every minute while open. Arena
 
 The module reads the [Daily group](https://api.guildwars2.com/v2/achievements/groups/18DB115A-8637-4290-A636-821362A3C4A8), the current [achievement categories](https://api.guildwars2.com/v2/achievements/categories?ids=88,221,238,243,321,330,475&v=latest&lang=en) and the English [achievement details](https://api.guildwars2.com/v2/achievements?ids=4478,1262&lang=en). These cards require no API key and remain available regardless of your Vault progress.
 
-[AdventureRotation.cs](AdventureRotation.cs) mixes categories across the row. Multiple tiers of the same fractal share one card. Recommended fractal scales stay separate. When a [festival](FESTIVALS.md) is confirmed, its dailies appear in **Daily** and **Festivals**. Hover over the map name to read a longer objective.
+[AdventureRotation.cs](AdventureRotation.cs) mixes categories across the row. Multiple tiers of the same fractal share one card. Recommended fractal scales stay separate. When a [festival](FESTIVALS.md) is confirmed, its dailies appear in **Daily** and **Festivals**. Hover over the map name to see the achievement category, full name and requirement from the Hero panel.
 
 The module reads the public rotation at startup and normally checks every 30 minutes while open. If a refresh fails, matching results for the same day and festival remain available. At reset the old cards expire. The next refresh runs while the window is open or when you reopen it.
 
@@ -25,7 +25,7 @@ The module reads the public rotation at startup and normally checks every 30 min
 - A [fractal](https://wiki.guildwars2.com/wiki/Fractals_of_the_Mists) starts at Fort Marriner in Lion's Arch. [Raid bounties](https://wiki.guildwars2.com/wiki/Lion%27s_Arch_Aerodrome) use the Aerodrome. [Dragon Response Missions](https://wiki.guildwars2.com/wiki/Dragon_Response_Mission) start at the Eye of the North even when the objective names a different map.
 - [Roller beetle courses](https://wiki.guildwars2.com/wiki/Adventure#Roller_Beetle), [jumping puzzles](https://wiki.guildwars2.com/wiki/Jumping_puzzle) and world bosses can have their own starting points. Each of the eight [daily fishing regions](https://wiki.guildwars2.com/wiki/Daily_End_of_Dragons) gets one suggested map.
 - [Season 3](https://wiki.guildwars2.com/wiki/Daily_Living_World_Season_3), [Season 4](https://wiki.guildwars2.com/wiki/Daily_Living_World_Season_4) and [Icebrood Saga](https://wiki.guildwars2.com/wiki/Daily_Icebrood_Saga) objectives sometimes omit their location. The other tasks in that day's category can identify the map. End of Dragons objectives can span several maps, so the guide matches each separately.
-- If no useful starting point is known, the guide hides **Show on map** and the copy link.
+- If no useful starting point is known, the guide hides **Show on Map** and the copy link.
 
 ## Verify the Vault in game
 

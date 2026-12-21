@@ -22,8 +22,13 @@ namespace AdventureGuide
             var (caption, cover, tip) = Guide(mode, title);
             if (cover == null && route != null && route.Cover != "covers/daily-quest.jpg")
                 cover = Path.GetFileNameWithoutExtension(route.Cover);
-            return new Activity("vault-" + id, DailyRotation.Short(caption), Activity.Daily, 0,
-                route?.MapId ?? 0, map, route?.Waypoint, DailyRotation.Steps(title, tip),
+            // Use the Vault's own title whenever it fits. Only repeat the full
+            // objective below the card if the short caption leaves something out.
+            string heading = title.Length <= 36 ? title : DailyRotation.Short(caption);
+            string steps = heading == title && tip != null
+                ? DailyRotation.Steps(tip, null) : DailyRotation.Steps(title, tip);
+            return new Activity("vault-" + id, heading, Activity.Daily, 0,
+                route?.MapId ?? 0, map, route?.Waypoint, steps,
                 cover: cover ?? "daily-vault", group: "Wizard's Vault", more: title + "\n" + track,
                 progress: $"{current}/{goal}", detail: $"{track}  •  {acclaim} Astral Acclaim");
         }
@@ -36,69 +41,69 @@ namespace AdventureGuide
             bool Match(string text) => Has(title, text);
             if (mode == "PVP")
             {
-                if (Match("Team Battle")) return ("Join a PvP Team Battle", "brawlfields",
-                    "Open the PvP panel and queue for a team match.");
+                if (Match("Team Battle")) return ("Compete in a PvP Team Battle", "brawlfields",
+                    "Open the PvP panel and queue for Unranked Arena.");
                 if (Match("Damage to Enemy Players")) return ("Damage Enemy Players", "hammerhart",
-                    "Join a team fight and focus on the same target as your allies.");
+                    "Attack enemy players in PvP or World vs. World.");
                 if (Match("Defeat") && Match("Players")) return ("Defeat Enemy Players", "daily-raid",
-                    "Join a structured PvP match and fight alongside your team.");
+                    "Focus your attacks on the same target as your teammates.");
                 if (Match("Reward Track")) return ("PvP Reward Track", "daily-vault",
-                    "Select a track in the PvP panel, then play until the next reward.");
+                    "Choose a reward track in the PvP panel and complete matches.");
                 if (Match("Rank Points")) return ("Earn PvP Rank Points", "brawlfields",
-                    "Play a match through to the end and check the results screen.");
-                if (Match("Scoreboard")) return ("Top a Team Stat", "hammerhart",
-                    "Pick a strength like damage or healing and check the final scores.");
+                    "Complete a PvP match to earn rank points.");
+                if (Match("Scoreboard")) return ("Earn a Top Scoreboard Stat", "hammerhart",
+                    "Lead your team in a category such as damage or healing.");
                 return (title, "brawlfields", null);
             }
             if (mode == "WVW")
             {
                 if (Match("Camp Objective")) return ("Capture a Supply Camp", "silverwastes",
-                    "Clear the guards and hold the capture circle with your allies.");
+                    "Defeat the camp supervisor and guards, then hold the circle.");
                 if (Match("Ruin or Shrine")) return ("Capture a Ruin or Shrine", "loamhurst",
-                    "Look for ruins in the Alpine Borderlands or shrines in the desert.");
+                    "Capture a Ruin of Power or a shrine in the Desert Borderlands.");
                 if (Match("Sentry")) return ("Capture a Sentry Point", "daily-hunt",
-                    "Defeat an enemy sentry and stay inside the circle until it flips.");
-                if (Match("Siege Equipment")) return ("Deal Siege Damage", "drizzlewood-south",
-                    "Join an attack or defense and look for an unmanned siege weapon.");
+                    "Defeat the sentry and stand in the circle to claim the point.");
+                if (Match("Siege Equipment")) return ("Deal Damage with Siege Equipment", "drizzlewood-south",
+                    "Use a flame ram against a gate or a catapult against a wall.");
                 if (Match("Supply Caravan")) return Match("Escort")
                     ? ("Escort a Supply Caravan", "loamhurst",
-                        "Follow a friendly dolyak from a camp to its destination.")
-                    : ("Stop an Enemy Caravan", "daily-hunt",
-                        "Watch the roads leading out of an enemy camp for a supply dolyak.");
+                        "Protect a supply dolyak as it travels from camp to an objective.")
+                    : ("Defeat an Enemy Supply Caravan", "daily-hunt",
+                        "Intercept a supply dolyak on the road out of an enemy camp.");
                 if (Match("Enemy Invaders")) return ("Defeat Enemy Invaders", "saidra",
-                    "Find a friendly commander on the map and join the next fight.");
+                    "Join a commander's squad and defeat enemy players.");
                 if (Match("Enemy Guards")) return ("Defeat Enemy Guards", "silverwastes",
-                    "Look for guards at the entrance to an enemy supply camp.");
-                if (Match("WvW Experience")) return ("Earn WvW Experience", "drizzlewood-south",
-                    "Join a squad capturing camps and towers.");
+                    "Attack the guards at an enemy supply camp.");
+                if (Match("WvW Experience")) return (title, "drizzlewood-south",
+                    "Capture camps and towers with your squad.");
                 if (Match("Defense Event")) return ("Defend an Objective", "saidra",
-                    "Look for a contested friendly tower or keep and fight the attackers.");
+                    "Repel attackers at a tower or keep your team controls.");
                 return (title, "drizzlewood-south", null);
             }
             if (mode != "PVE") return (title, null, null);
 
             if (Match("Unidentified Gear")) return ("Identify Gear", "daily-vault",
-                "Make room in your bags, then double-click unidentified gear.");
+                "Make room in your inventory, then double-click the gear.");
             if (Match("Salvage")) return (title, "daily-crafting",
                 "Use a salvage kit on spare equipment in your inventory.");
             if (Match("Fractal")) return ("Complete a Fractal", "daily-fractal",
-                "Enter the Fractals of the Mists portal near Fort Marriner.");
+                "Take the asura gate at Fort Marriner in Lion's Arch.");
             if (Match("Renown Heart")) return (title, "daily-quest",
-                "Find an empty heart on the map and follow the local tasks.");
+                "Find an empty heart on the map and complete the nearby tasks.");
             if (Match("Rift Hunt")) return ("Join a Rift Hunt", "convergence-nexus",
-                "Use the Heart of the Obscure to scan for a nearby rift.");
-            if (Match("Defiance Bar")) return ("Break a Defiance Bar", "forged-fire",
-                "Stun or daze an elite or champion while its blue bar is active.");
+                "Use Scan for Rift or join a rift hunt already in progress.");
+            if (Match("Defiance Bar")) return (title, "forged-fire",
+                "Stun or daze an elite or champion when its bar turns blue.");
             if (Match("Dodge Roll")) return ("Dodge Enemy Attacks", "tengu",
-                "Roll just before an attack lands and look for the evade message.");
-            if (Match("Combo Skills")) return ("Perform Combat Combos", "hammerhart",
-                "Place a combo field, then use a blast finisher inside it in combat.");
-            if (Match("Nourishment")) return ("Fight with Nourishment", "daily-harvest",
-                "Eat food and check for the Nourishment effect before fighting.");
-            if (Match("Enhancement")) return ("Fight with an Enhancement", "daily-crafting",
-                "Use a sharpening stone or other utility consumable before fighting.");
+                "Dodge just before an enemy's attack lands.");
+            if (Match("Combo Skills")) return (title, "hammerhart",
+                "Use a combo finisher inside a combo field while in combat.");
+            if (Match("Nourishment")) return ("Defeat Foes with Nourishment", "daily-harvest",
+                "Eat food to gain Nourishment before attacking.");
+            if (Match("Enhancement")) return ("Defeat Foes with an Enhancement", "daily-crafting",
+                "Use a sharpening stone to gain an Enhancement before attacking.");
             if (Match("Veteran Enemies")) return (title, "brawlfields",
-                "Look for enemies with Veteran in their name during events.");
+                "Look for foes with Veteran in their name.");
             int region = title.IndexOf("Enemies in ", StringComparison.OrdinalIgnoreCase);
             if (region >= 0 && Match("Defeat"))
             {
@@ -108,26 +113,26 @@ namespace AdventureGuide
                     area = area.Substring(0, area.Length - " Region".Length);
                     if (area.StartsWith("the ", StringComparison.OrdinalIgnoreCase)) area = area.Substring(4);
                 }
-                return ("Hunt in " + area, null, "Join a local event with waves of enemies.");
+                return ("Defeat Foes in " + area, null, "Join an event marked in orange and defeat the attacking foes.");
             }
             if (Match("Defeat") && Match("Enemies")) return (title, "daily-hunt",
-                "Look for a nearby event where enemies attack in waves.");
-            if (Match("Logging Axe")) return ("Log Trees", "verdant-day",
-                "Equip a logging axe and look for saplings on the minimap.");
+                "Join a defense event and fight off waves of attackers.");
+            if (Match("Logging Axe")) return ("Gather Wood", "verdant-day",
+                "Equip a logging axe and chop down saplings.");
             if (Match("Mining Pick")) return ("Mine Ore", "copperhammer",
-                "Equip a mining pick and follow ore icons on the minimap.");
+                "Equip a mining pick and mine ore veins.");
             if (Match("Harvesting Sickle")) return ("Harvest Plants", "daily-harvest",
-                "Equip a sickle and look for patches of crops near farms.");
+                "Equip a harvesting sickle and gather plants near a farm.");
             if (Match("Gather") && Match("Resources")) return (title, "daily-harvest",
-                "Check your gathering tools, then collect ore, wood and plants.");
+                "Mine ore, chop down saplings or harvest plants.");
             if (Match("Fish")) return (title, "daily-fishing",
-                "Equip bait and a lure, then cast from the shore or a skiff.");
+                "Equip bait or a lure. Cast from shore or an anchored skiff.");
             if (Match("Craft")) return (title, "daily-crafting",
-                "Visit a crafting station and choose a recipe you can make in bulk.");
+                "Refine ore into ingots or logs into planks at a crafting station.");
             if (Match("Complete") && Match("Events")) return (title, "daily-quest",
-                "Follow orange markers on the map and stay for follow-up events.");
+                "Follow orange map markers and join the next event in the chain.");
             if (Match("Log In")) return (title, "daily-vault",
-                "Enter the world with any character and allow time for progress to sync.");
+                "Enter Tyria with any character.");
             return (title, null, null);
         }
     }

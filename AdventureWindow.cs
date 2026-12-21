@@ -53,15 +53,22 @@ namespace AdventureGuide
             _account = account;
             _locator = new WaypointLocator(mapKey, _art, centerMap);
             _ink = _art.Get("card.png");
-            int[] widths = { 40, 68, 68, 54, 80, 72, 59, 76, 70 };
+            int[] widths = { 34, 112, 64, 52, 76, 132, 58, 128, 68 };
             int gap = (Rail - widths.Sum()) / (widths.Length - 1);
             int x = Side;
             _types = new AdventureLink[widths.Length];
             for (int i = 0; i < widths.Length; i++)
             {
                 var type = (AdventureType)i;
+                var title = type switch
+                {
+                    AdventureType.Bosses => "World Bosses",
+                    AdventureType.Puzzles => "Jumping Puzzles",
+                    AdventureType.Mastery => "Mastery Insights",
+                    _ => type.ToString()
+                };
                 _types[i] = new AdventureLink(this, new Rectangle(x, 0, widths[i], 34),
-                    type.ToString(), () => SelectType(type), _ink) { IsTab = true };
+                    title, () => SelectType(type), _ink) { IsTab = true };
                 x += widths[i] + gap;
             }
 
@@ -85,14 +92,13 @@ namespace AdventureGuide
                 _steps[i] = Line(Side + 24, y, Rail - 24, 24, new Color(218, 226, 223), 16);
             }
             _waypoint = new AdventureLink(this, new Rectangle(Side, Actions, 202, ActionHeight),
-                "Show on map", OpenWaypoint, _ink);
-            _waypoint.BasicTooltipText = "Find the starting waypoint on the world map.";
+                "Show on Map", OpenWaypoint, _ink);
             _copy = new AdventureLink(this, new Rectangle(Side + 220, Actions, 1, ActionHeight), "", () =>
             {
                 if (!CanCopy || !_details.Ready) return;
                 _copiedLink = Selected.Waypoint;
                 CopyWaypoint();
-            }, _ink) { IsTextLink = true, BasicTooltipText = "Click to copy this waypoint link for GW2 chat." };
+            }, _ink) { IsTextLink = true, BasicTooltipText = "Copy waypoint link to the clipboard." };
             _feedback = Line(_copy.Left, _copy.Top, 1, _copy.Height, Muted, 16);
         }
 
@@ -119,7 +125,7 @@ namespace AdventureGuide
         {
             if (Selected == null || !_details.Ready) return;
             if (_locator.Locate(_art.Rotation.Get(Selected.Id))) Hide();
-            else ScreenNotification.ShowNotification("Open a Tyria map to locate the waypoint, or click its name to copy.",
+            else ScreenNotification.ShowNotification("Can't show this waypoint here. Select its name to copy the chat link.",
                 ScreenNotification.NotificationType.Info, duration: 4);
         }
 
@@ -180,7 +186,7 @@ namespace AdventureGuide
             _forward.Enabled = _carousel.CanGoForward;
             _empty.Visible = Selected == null;
             _empty.Text = _type == AdventureType.Daily && _art.Rotation.Dailies.Length == 0
-                ? _live.DailyStatus : "No activities available in this category. Try another tab.";
+                ? _live.DailyStatus : "No adventures are available here. Choose another category.";
             _details.Select(Selected?.Id);
             if (_details.Displayed == Selected?.Id) BindDetails();
             PaintDetails();
@@ -213,8 +219,9 @@ namespace AdventureGuide
             _waypoint.Visible = _copy.Visible = destination != null;
             _waypoint.Enabled = destination != null;
             _waypoint.BasicTooltipText = activity?.Category == Activity.Daily
-                ? "Suggested starting point for this daily." : "Find the starting waypoint on the world map.";
-            _copy.Caption = destination?.Name ?? "Copy waypoint";
+                ? "Show a suggested starting waypoint for this objective."
+                : "Show the starting waypoint on the world map.";
+            _copy.Caption = destination?.Name ?? "Copy Waypoint Link";
             if (Selected?.Waypoint != _copiedLink) _copiedLink = null;
             LayoutCopyLink();
             _place.Activity = activity;
@@ -267,10 +274,15 @@ namespace AdventureGuide
                 _types[i].Highlighted = _type == (AdventureType)i;
             var live = _live.Snapshot;
             _art.Rotation = _type == AdventureType.Daily ? _account.Vault?.PrependTo(live) ?? live : live;
-            _types[0].BasicTooltipText = "Scheduled adventures appear first.\n" + _live.ScheduleStatus + "\n" + _account.Status;
+            _types[0].BasicTooltipText = "Upcoming events appear first.\n" + _live.ScheduleStatus + "\n" + _account.Status;
+            _types[(int)AdventureType.Bosses].BasicTooltipText =
+                "Timers include any events leading up to the world boss.";
+            _types[(int)AdventureType.Events].BasicTooltipText =
+                "Meta-events, group events and public instances.\nSome events begin as players complete objectives on the map.";
             _types[(int)AdventureType.Daily].BasicTooltipText = _account.VaultStatus + "\n" + _live.DailyStatus;
             _types[(int)AdventureType.Festivals].BasicTooltipText = _live.Snapshot.Festival is string active
-                ? "In season • " + AdventureCatalog.ById[active].Title : "Seasonal guides • No active festival confirmed";
+                ? AdventurePlanner.HappeningNow + " • " + AdventureCatalog.ById[active].Title
+                : "Explore Tyria's festivals throughout the year.";
             return AdventurePlanner.Rank(_account.Profile, CurrentMap, DateTimeOffset.UtcNow, _type, _art.Rotation)
                 .Select(trip => new Entry
                 {

@@ -25,8 +25,8 @@ The activity links lead to the Guild Wars 2 Wiki pages used to check the objecti
 | Heart of Thorns | [Night and the Enemy](https://wiki.guildwars2.com/wiki/Night_and_the_Enemy) | Verdant Brink | 01:45 every 2h |
 | Heart of Thorns | [Canopy Bosses](https://wiki.guildwars2.com/wiki/Night_and_the_Enemy) | Verdant Brink | 00:10 every 2h |
 | Heart of Thorns | [Defending Tarir](https://wiki.guildwars2.com/wiki/Defending_Tarir) | Auric Basin | 01:30 every 2h |
-| Heart of Thorns | [Tangled Depths Outposts](https://wiki.guildwars2.com/wiki/Advancing_Across_Tangled_Roots) | Tangled Depths | 00:50 every 2h |
-| Heart of Thorns | [Blighting Towers Assault](https://wiki.guildwars2.com/wiki/Advancing_on_the_Blighting_Towers) | Dragon's Stand | 01:30 every 2h |
+| Heart of Thorns | [Advancing Across Tangled Roots](https://wiki.guildwars2.com/wiki/Advancing_Across_Tangled_Roots) | Tangled Depths | 00:50 every 2h |
+| Heart of Thorns | [Advancing on the Blighting Towers](https://wiki.guildwars2.com/wiki/Advancing_on_the_Blighting_Towers) | Dragon's Stand | 01:30 every 2h |
 | Living World Season 3 | [Bloodstone Maw](https://wiki.guildwars2.com/wiki/Bloodstone_Maw_%28meta_event%29) | Bloodstone Fen | Map progress |
 | Living World Season 3 | [Fragmented Wastes](https://wiki.guildwars2.com/wiki/Fragmented_Wastes_%28meta_event%29) | Bloodstone Fen | Map progress |
 | Living World Season 3 | [Haunted Canyons](https://wiki.guildwars2.com/wiki/The_spirits_mostly_come_out_at_night._Mostly...) | Bloodstone Fen | Map progress |
@@ -39,7 +39,7 @@ The activity links lead to the Guild Wars 2 Wiki pages used to check the objecti
 | Living World Season 3 | [Orrian Shrine Power Grid](https://wiki.guildwars2.com/wiki/Orrian_Shrine_Power_Grid) | Siren's Landing | Map progress |
 | Path of Fire | [Casino Blitz](https://wiki.guildwars2.com/wiki/Casino_Blitz) | Crystal Oasis | 00:05 every 2h |
 | Path of Fire | [Choya Piñata](https://wiki.guildwars2.com/wiki/Choya_Pi%C3%B1ata) | Crystal Oasis | 00:21 every 2h |
-| Path of Fire | [Buried Treasure Hunt](https://wiki.guildwars2.com/wiki/The_Search_for_Buried_Treasure) | Desert Highlands | 01:00 every 2h |
+| Path of Fire | [The Search for Buried Treasure](https://wiki.guildwars2.com/wiki/The_Search_for_Buried_Treasure) | Desert Highlands | 01:00 every 2h |
 | Path of Fire | [The Path to Ascension](https://wiki.guildwars2.com/wiki/The_Path_to_Ascension) | Elon Riverlands | 01:30 every 2h |
 | Path of Fire | [Legendary Doppelganger](https://wiki.guildwars2.com/wiki/Shift_beyond_reality_to_confront_the_crazed_doppelganger) | Elon Riverlands | 01:55 every 2h |
 | Path of Fire | [Junundu Rising](https://wiki.guildwars2.com/wiki/Junundu_Rising) | The Desolation | 00:30 every 1h |
@@ -51,16 +51,16 @@ The activity links lead to the Guild Wars 2 Wiki pages used to check the objecti
 | Living World Season 4 | [Gathering Storms](https://wiki.guildwars2.com/wiki/Gathering_Storms) | Sandswept Isles | Map progress |
 | Living World Season 4 | [The Specimen Chamber](https://wiki.guildwars2.com/wiki/The_Specimen_Chamber) | Sandswept Isles | Map progress |
 | Living World Season 4 | [Containing the Scarab Plague](https://wiki.guildwars2.com/wiki/Containing_the_Scarab_Plague) | Domain of Kourna | Map progress |
-| Living World Season 4 | [Shatterer Escorts](https://wiki.guildwars2.com/wiki/Dangerous_Prey) | Jahai Bluffs | 01:00 every 2h |
+| Living World Season 4 | [Dangerous Prey](https://wiki.guildwars2.com/wiki/Dangerous_Prey) | Jahai Bluffs | 01:00 every 2h |
 | Living World Season 4 | [Death-Branded Shatterer](https://wiki.guildwars2.com/wiki/Destroy_the_Death-Branded_Shatterer) | Jahai Bluffs | 01:15 every 2h |
 | Living World Season 4 | [Hunt the Hunter](https://wiki.guildwars2.com/wiki/Hunt_the_Hunter) | Jahai Bluffs | Map progress |
 | Living World Season 4 | [The Oil Floes](https://wiki.guildwars2.com/wiki/The_Oil_Floes) | Thunderhead Peaks | 00:45 every 2h |
 | Living World Season 4 | [Thunderhead Keep](https://wiki.guildwars2.com/wiki/Thunderhead_Keep_%28meta_event%29) | Thunderhead Peaks | 01:45 every 2h |
 | Living World Season 4 | [The Battle of Dragonfall](https://wiki.guildwars2.com/wiki/The_Battle_of_Dragonfall) | Dragonfall | Map progress |
 | The Icebrood Saga | [Ceremony of the Sacred Flame](https://wiki.guildwars2.com/wiki/Ceremony_of_the_Sacred_Flame) | Grothmar Valley | 00:10 every 2h |
-| The Icebrood Saga | [Haunting of Doomlore Shrine](https://wiki.guildwars2.com/wiki/The_Haunting_of_Doomlore_Shrine) | Grothmar Valley | 00:38 every 2h |
+| The Icebrood Saga | [The Haunting of Doomlore Shrine](https://wiki.guildwars2.com/wiki/The_Haunting_of_Doomlore_Shrine) | Grothmar Valley | 00:38 every 2h |
 | The Icebrood Saga | [The Ooze Pit Trials](https://wiki.guildwars2.com/wiki/The_Ooze_Pit_Trials) | Grothmar Valley | 01:05 every 2h |
-| The Icebrood Saga | [Metal Legion Concert](https://wiki.guildwars2.com/wiki/A_Concert_for_the_Ages) | Grothmar Valley | 01:40 every 2h |
+| The Icebrood Saga | [A Concert for the Ages](https://wiki.guildwars2.com/wiki/A_Concert_for_the_Ages) | Grothmar Valley | 01:40 every 2h |
 | The Icebrood Saga | [Storms of Winter](https://wiki.guildwars2.com/wiki/Storms_of_Winter) | Bjora Marches | 01:45 every 2h |
 | The Icebrood Saga | [Battle Cry](https://wiki.guildwars2.com/wiki/Battle_Cry) | Drizzlewood Coast | Map progress |
 | The Icebrood Saga | [Assault on the Frost Citadel](https://wiki.guildwars2.com/wiki/Assault_on_the_Frost_Citadel) | Drizzlewood Coast | Map progress |
@@ -72,26 +72,26 @@ The activity links lead to the Guild Wars 2 Wiki pages used to check the objecti
 | End of Dragons | [The Jade Crisis](https://wiki.guildwars2.com/wiki/The_Jade_Crisis) | Gyala Delve | Map progress |
 | Secrets of the Obscure | [Unlocking the Wizard's Tower](https://wiki.guildwars2.com/wiki/Unlocking_the_Wizard%27s_Tower) | Skywatch Archipelago | 01:00 every 2h |
 | Secrets of the Obscure | [Skyscale Target Practice](https://wiki.guildwars2.com/wiki/Skyscale_Target_Practice_in_the_Wizard%27s_Tower) | The Wizard's Tower | 01:00 every 2h |
-| Secrets of the Obscure | [Fly by Night](https://wiki.guildwars2.com/wiki/Wizard%27s_Tower%3A_Fly_by_Night) | The Wizard's Tower | 01:40 every 2h |
-| Secrets of the Obscure | [Defense of Amnytas](https://wiki.guildwars2.com/wiki/Defense_of_Amnytas) | Amnytas | 00:00 every 2h |
+| Secrets of the Obscure | [Wizard's Tower: Fly by Night](https://wiki.guildwars2.com/wiki/Wizard%27s_Tower%3A_Fly_by_Night) | The Wizard's Tower | 01:40 every 2h |
+| Secrets of the Obscure | [The Defense of Amnytas](https://wiki.guildwars2.com/wiki/Defense_of_Amnytas) | Amnytas | 00:00 every 2h |
 | Secrets of the Obscure | [The Road to Heitor](https://wiki.guildwars2.com/wiki/The_Road_to_Heitor) | Inner Nayos | Map progress |
 | Secrets of the Obscure | [The Fangs That Gnash](https://wiki.guildwars2.com/wiki/The_Fangs_That_Gnash) | Inner Nayos | Map progress |
 | Secrets of the Obscure | [Into the Spider's Lair](https://wiki.guildwars2.com/wiki/Into_the_Spider%27s_Lair) | Inner Nayos | Map progress |
 | Janthir Wilds | [Sleuth Brawlfields](https://wiki.guildwars2.com/wiki/Sleuth_Brawlfields) | Lowland Shore | Map progress |
-| Janthir Wilds | [Valley of Agony Survey](https://wiki.guildwars2.com/wiki/Survey%3A_Into_the_Valley_of_Agony) | Mistburned Barrens | Map progress |
-| Janthir Wilds | [Wraith's Pass Survey](https://wiki.guildwars2.com/wiki/Survey%3A_Wraith%27s_Pass) | Mistburned Barrens | Map progress |
-| Janthir Wilds | [Blood Phenom's Corridor](https://wiki.guildwars2.com/wiki/Survey%3A_The_Blood_Phenom%27s_Corridor) | Mistburned Barrens | Map progress |
+| Janthir Wilds | [Survey: Into the Valley of Agony](https://wiki.guildwars2.com/wiki/Survey%3A_Into_the_Valley_of_Agony) | Mistburned Barrens | Map progress |
+| Janthir Wilds | [Survey: Wraith's Pass](https://wiki.guildwars2.com/wiki/Survey%3A_Wraith%27s_Pass) | Mistburned Barrens | Map progress |
+| Janthir Wilds | [Survey: The Blood Phenom's Corridor](https://wiki.guildwars2.com/wiki/Survey%3A_The_Blood_Phenom%27s_Corridor) | Mistburned Barrens | Map progress |
 | Janthir Wilds | [A Titanic Voyage](https://wiki.guildwars2.com/wiki/A_Titanic_Voyage) | Bava Nisos | 01:20 every 2h |
 | Visions of Eternity | [Hammerhart Rumble!](https://wiki.guildwars2.com/wiki/Hammerhart_Rumble) | Shipwreck Strand | 00:40 every 2h |
 | Visions of Eternity | [Secrets of the Weald](https://wiki.guildwars2.com/wiki/Secrets_of_the_Weald) | Starlit Weald | 01:40 every 2h |
 | Visions of Eternity | [The Basilica Vaults](https://wiki.guildwars2.com/wiki/The_Basilica_Vaults) | Starlit Weald | Map progress |
 | Visions of Eternity | [Shackles of the Ancients](https://wiki.guildwars2.com/wiki/Shackles_of_the_Ancients) | Eternity's Garden | 01:15 every 2h |
-| Visions of Eternity | [Temple of Abnegation](https://wiki.guildwars2.com/wiki/The_Temple_of_Abnegation) | Eternity's Garden | Map progress |
+| Visions of Eternity | [The Temple of Abnegation](https://wiki.guildwars2.com/wiki/The_Temple_of_Abnegation) | Eternity's Garden | Map progress |
 | Visions of Eternity | [Depths of Cruelty](https://wiki.guildwars2.com/wiki/Depths_of_Cruelty) | Leyspring Hollows | 02:00 every 3h |
 | Public instances and Convergences | [The Twisted Marionette](https://wiki.guildwars2.com/wiki/The_Twisted_Marionette) | Eye of the North | 00:00 every 2h |
-| Public instances and Convergences | [Battle for Lion's Arch](https://wiki.guildwars2.com/wiki/The_Battle_for_Lion%27s_Arch) | Eye of the North | 00:30 every 2h |
+| Public instances and Convergences | [The Battle for Lion's Arch](https://wiki.guildwars2.com/wiki/The_Battle_for_Lion%27s_Arch) | Eye of the North | 00:30 every 2h |
 | Public instances and Convergences | [Dragonstorm](https://wiki.guildwars2.com/wiki/Dragonstorm) | Eye of the North | 01:00 every 2h |
 | Public instances and Convergences | [Tower of Nightmares](https://wiki.guildwars2.com/wiki/Tower_of_Nightmares_%28zone%29) | Eye of the North | 01:30 every 2h |
-| Public instances and Convergences | [Mount Balrior Convergence](https://wiki.guildwars2.com/wiki/Convergence%3A_Mount_Balrior) | Lowland Shore | 00:00 every 3h |
-| Public instances and Convergences | [Outer Nayos Convergence](https://wiki.guildwars2.com/wiki/Convergence%3A_Outer_Nayos) | The Wizard's Tower | 01:30 every 3h |
+| Public instances and Convergences | [Mount Balrior](https://wiki.guildwars2.com/wiki/Convergence%3A_Mount_Balrior) | Lowland Shore | 00:00 every 3h |
+| Public instances and Convergences | [Outer Nayos](https://wiki.guildwars2.com/wiki/Convergence%3A_Outer_Nayos) | The Wizard's Tower | 01:30 every 3h |
 | Public instances and Convergences | [Nexus of Eternity](https://wiki.guildwars2.com/wiki/Convergence%3A_Nexus_of_Eternity) | Leyspring Hollows | 01:00 every 3h |

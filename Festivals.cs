@@ -12,34 +12,34 @@ namespace AdventureGuide
         {
             new Activity("lunarnewyear", "Lunar New Year", Activity.Festival, 10,
                 18, "Divinity's Reach", "[&BCwDAAA=]",
-                "Find the Celestial Challenge Attendant in the Crown Pavilion.\n" +
-                "Join a round and follow each animal's challenge as it appears.\n" +
+                "Speak to the Celestial Challenge Attendant in the Crown Pavilion.\n" +
+                "Complete the challenges of the celestial animals.\n" +
                 "Open the Chest of the New Year when the round ends."),
             new Activity("superadventurefestival", "Super Adventure Festival", Activity.Festival, 15,
                 139, "Rata Sum", "[&BBQEAAA=]",
                 "Enter Moto's Super Adventure Box beside Magustan Court.\n" +
-                "Follow the pointing hands to the house marked 1.\n" +
+                "Follow the pointing hands to World 1.\n" +
                 "Choose the smiling cloud and cross the rainbow bridges in Zone 1."),
             new Activity("dragonbash", "Dragon Bash", Activity.Festival, 15,
                 326, "Hoelbrak", "[&BJADAAA=]",
-                "Find Halstein near Hero's Compass and join the public Dragon Arena.\n" +
-                "Fight alongside the other players to clear a wave of holograms.\n" +
-                "Defeat the champion together and stay for another wave if you like."),
+                "Speak to Halstein near Hero's Compass to enter the Dragon Arena.\n" +
+                "Defeat the waves of holographic minions.\n" +
+                "Defeat the holographic champion."),
             new Activity("festivalofthefourwinds", "Festival of the Four Winds", Activity.Festival, 15,
                 50, "Lion's Arch", "[&BC8EAAA=]",
-                "Ask the Lionguard at Sanctum Harbor for passage to Labyrinthine Cliffs.\n" +
-                "Climb through the bazaar and touch a blue Wind Crystal.\n" +
-                "Use Assisted Leap to reach the rooftops and look for Sky Crystals."),
+                "Sail from Sanctum Harbor to the Labyrinthine Cliffs.\n" +
+                "Find a blue Wind Crystal in the bazaar.\n" +
+                "Use Assisted Leap to collect Sky Crystals on the rooftops."),
             new Activity("halloween", "Shadow of the Mad King", Activity.Festival, 20,
                 50, "Lion's Arch", "[&BBAEAAA=]",
-                "Take the Mad King's Labyrinth door in Trader's Forum.\n" +
+                "Enter the Mad King's Labyrinth from Trader's Forum.\n" +
                 "Use the stone portal by the Lunatic Boatmaster to reach the maze.\n" +
-                "Follow a group through the maze and fight at the Haunted Doors."),
+                "Join a squad and defeat the foes behind the Haunted Doors."),
             new Activity("wintersday", "Wintersday", Activity.Festival, 10,
                 18, "Divinity's Reach", "[&BCwDAAA=]",
-                "Look for the Bell Maestro by the Royal Terrace in the Crown Pavilion.\n" +
-                "Join the Bell Choir Ensemble and pick a part to play.\n" +
-                "Ring the matching bell as each note enters the inner blue circle.")
+                "Speak to the Bell Maestro outside the Royal Terrace.\n" +
+                "Join the Bell Choir Ensemble and choose a part.\n" +
+                "Play each note as it reaches the blue circle.")
         };
 
         // ArenaNet continent 1, floor 1. Lunar New Year and Wintersday share a hub.
