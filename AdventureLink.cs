@@ -76,9 +76,9 @@ namespace AdventureGuide
                     var tint = !Enabled ? Color.White * .5f : Color.Lerp(new Color(217, 225, 223), Color.White, _hover);
                     batch.DrawOnCtrl(this, _atlas, area, new Rectangle(0, 632, 368, 72), tint);
                     area = PixelText.Rect(this, new Rectangle(40, 0, Width - 52, Height), scale);
-                    if (Enabled) color = Color.Lerp(ivory, FieldWindow.Gold, _hover);
+                    if (Enabled) color = Color.Lerp(ivory, Color.White, _hover);
                 }
-                var font = PixelText.Fit(Caption, PixelText.Font(action ? 18 : 16, scale, action || Highlighted),
+                var font = PixelText.Fit(Caption, PixelText.Font(16, scale),
                     area.Width - (IsTextLink ? (int)(22 * scale) : 4));
                 if (IsTextLink)
                 {

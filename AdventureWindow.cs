@@ -76,14 +76,14 @@ namespace AdventureGuide
                 "<", () => Step(-1), _ink, new Rectangle(0, 552, 60, 80));
             _forward = new AdventureLink(this, new Rectangle(Side + Rail, RailTop, Side, AdventureMotion.FocusHeight),
                 ">", () => Step(1), _ink, new Rectangle(60, 552, 60, 80));
-            _empty = Line(Side, RailTop, Rail, AdventureMotion.FocusHeight, Muted, 18);
+            _empty = Line(Side, RailTop, Rail, AdventureMotion.FocusHeight, Muted, 16);
             _empty.HorizontalAlignment = HorizontalAlignment.Center;
 
-            _place = new AdventureLocation(_ink) { Parent = this, Location = new Point(Side, Footer), Size = new Point(Rail, 34) };
+            _place = new AdventureLocation() { Parent = this, Location = new Point(Side, Footer), Size = new Point(Rail, 34) };
             for (int i = 0; i < _steps.Length; i++)
             {
                 int y = Footer + 37 + 24 * i;
-                _steps[i] = Line(Side + 24, y, Rail - 152, 24, new Color(218, 226, 223), 17);
+                _steps[i] = Line(Side + 24, y, Rail - 24, 24, new Color(218, 226, 223), 16);
             }
             _waypoint = new AdventureLink(this, new Rectangle(Side, Actions, 202, ActionHeight),
                 "Show on map", OpenWaypoint, _ink);
@@ -94,7 +94,7 @@ namespace AdventureGuide
                 _copiedLink = Selected.Waypoint;
                 CopyWaypoint();
             }, _ink) { IsTextLink = true, BasicTooltipText = "Click to copy this waypoint link for GW2 chat." };
-            _feedback = Line(_copy.Left, _copy.Top, 1, _copy.Height, Muted);
+            _feedback = Line(_copy.Left, _copy.Top, 1, _copy.Height, Muted, 16);
         }
 
         public override void PaintBeforeChildren(SpriteBatch batch, Rectangle bounds)
@@ -103,16 +103,14 @@ namespace AdventureGuide
             if (_ink == null) return;
             batch.DrawOnCtrl(this, _ink, new Rectangle(0, 40, Width, Height - 40),
                 new Rectangle(384, 0, 640, 552), Color.White);
-            batch.DrawOnCtrl(this, _ink, new Rectangle(ContentRegion.X, ContentRegion.Y + Footer - 17,
-                ContentRegion.Width, 201), new Rectangle(0, 776, 1024, 240), Color.White * .74f);
             if (!_steps[1].Visible) return;
             float ui = GameService.Graphics.UIScaleMultiplier;
-            var font = PixelText.Font(16, ui, true);
+            var font = PixelText.Font(16, ui);
             for (int i = 0; i < _steps.Length && _steps[i].Visible; i++)
             {
                 var rect = new Rectangle(ContentRegion.X + Side, ContentRegion.Y + _steps[i].Top, 22, 24);
                 PixelText.Draw(batch, this, StepNumbers[i], font, PixelText.Rect(this, rect, ui),
-                    AdventureArt.Brass * _steps[i].Opacity, batchScale: ui);
+                    AdventureArt.Secondary * _steps[i].Opacity, batchScale: ui);
             }
         }
 

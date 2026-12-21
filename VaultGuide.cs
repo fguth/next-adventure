@@ -25,7 +25,7 @@ namespace AdventureGuide
             return new Activity("vault-" + id, DailyRotation.Short(caption), Activity.Daily, 0,
                 route?.MapId ?? 0, map, route?.Waypoint, DailyRotation.Steps(title, tip),
                 cover: cover ?? "daily-vault", group: "Wizard's Vault", more: title + "\n" + track,
-                progress: $"{current}/{goal}", detail: $"{track}  •  {current}/{goal}  •  {acclaim} Astral Acclaim");
+                progress: $"{current}/{goal}", detail: $"{track}  •  {acclaim} Astral Acclaim");
         }
 
         private static bool Has(string title, string text) =>

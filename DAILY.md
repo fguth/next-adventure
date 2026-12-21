@@ -1,10 +1,10 @@
 # Daily achievements and starting points
 
-**Daily** puts your unfinished Wizard's Vault objectives at the start of the row, followed by ArenaNet's rotating public achievements. **Resets in** counts down to 00:00 UTC.
+**Daily** puts your unfinished Wizard's Vault objectives at the start of the row, followed by ArenaNet's rotating public achievements. The shared **Resets in** clock beside the map name counts down to 00:00 UTC.
 
 ## Personal Wizard's Vault objectives
 
-Grant **Account** and **Progression** to Quoxdoo's Next Adventure in Blish HUD. Hover over **Daily** to see how many objectives remain. Select a Vault card to see your progress and how much Astral Acclaim it awards.
+Grant **Account** and **Progression** to Quoxdoo's Next Adventure in Blish HUD. Hover over **Daily** to see how many objectives remain. The number on each Vault card shows your progress. Select a card to see how much Astral Acclaim it awards.
 
 [WizardVault.cs](WizardVault.cs) uses [your daily objectives](https://wiki.guildwars2.com/wiki/API%3A2/account/wizardsvault/daily). A card disappears when you reach its target or claim its reward. Even after you unlock the daily chest, any unfinished objectives remain visible. Claim rewards in GW2. Weekly and special objectives stay in the game.
 

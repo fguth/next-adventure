@@ -14,7 +14,7 @@ Choose **Show on map** and follow the gold arrow to Lowland Burns. Click the way
 
 ## Finish today's objectives
 
-**Daily** shows public achievements until the 00:00 UTC reset. With **Account** and **Progression**, unfinished Wizard's Vault objectives appear first with progress and Astral Acclaim.
+**Daily** shows public achievements and a shared countdown to the 00:00 UTC reset. With **Account** and **Progression**, unfinished Wizard's Vault objectives appear first. Each card shows your progress. Select one to see the Astral Acclaim reward.
 
 ![Daily cards with sample Wizard's Vault progress and directions to Seitung Province](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/daily.png)
 

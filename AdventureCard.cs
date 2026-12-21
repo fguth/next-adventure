@@ -13,12 +13,14 @@ namespace AdventureGuide
     // Reusable cards share textures, including the next cover on either side.
     internal sealed class AdventureArt : IDisposable
     {
-        // Slots 0–8 match AdventureType. Controls follow them in the same atlas.
-        internal static Rectangle Symbol(int slot) => new Rectangle(8 + 42 * slot, 718, 36, 36);
-        internal static readonly Rectangle Clock = Symbol(9), Hourglass = Symbol(10), Copy = Symbol(11);
-        internal static readonly Color Parchment = new Color(255, 246, 223);
-        internal static readonly Color Brass = new Color(223, 197, 151);
+        internal static readonly Rectangle Clock = new Rectangle(160, 574, 36, 36);
+        internal static readonly Rectangle Copy = new Rectangle(208, 574, 36, 36);
+        internal static readonly Color Parchment = new Color(255, 249, 235);
+        internal static readonly Color Secondary = new Color(196, 209, 212);
         internal static readonly Color Aqua = new Color(159, 237, 227);
+
+        private static readonly string[] Digits = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+        internal static string ClockGlyph(char c) => c == ':' ? ":" : Digits[c - '0'];
 
         private readonly ContentsManager _content;
         internal AdventureRotation Rotation { get; set; } = AdventureRotation.Empty;
@@ -58,28 +60,26 @@ namespace AdventureGuide
     {
         // Lay out the entire cover once, using the largest native title
         // face. One uniform transform moves every layer, including the glyphs.
-        private const float CanvasWidth = 336, CanvasHeight = 504;
-        private const int Inset = 23, CaptionWidth = (int)CanvasWidth - 2 * Inset;
-        private static readonly string[] Digits = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+        private const int CanvasWidth = 336, CanvasHeight = 504, ArtHeight = 346;
+        private const int MetadataY = 466;
+        private const int Inset = 23, CaptionWidth = CanvasWidth - 2 * Inset;
         private float _focus, _width, _hover;
         private Vector2 _inset;
         private readonly AdventureArt _art;
-        private readonly Texture2D _shade;
+        private readonly Texture2D _atlas;
         private Texture2D _cover;
         private Rectangle _crop;
         private Entry _item;
-        private string _category, _timing, _countdown, _line1, _line2;
-        private BitmapFont _titleFace;
-        private string _progress;
-        private float _titleScale, _typeScale, _progressWidth;
-        private Rectangle _symbol;
+        private string _category, _value, _line1, _line2;
+        private BitmapFont _titleFace, _body;
+        private float _titleScale;
         private long _lastSecond;
-        private bool _daily;
+        private bool _countdown, _emphasize;
 
         internal AdventureCard(AdventureArt art)
         {
             _art = art;
-            _shade = art.Get("card.png");
+            _atlas = art.Get("card.png");
         }
 
         internal void Present(Entry entry, AdventureMotion motion, int index)
@@ -105,22 +105,22 @@ namespace AdventureGuide
             _cover = _art.Get(activity.Cover);
             if (_cover != null)
             {
-                int w = _cover.Height * AdventureMotion.Width / AdventureMotion.Height;
+                // Fill just the image area, accounting for both wide and tall covers.
+                int h = Math.Min(_cover.Height, _cover.Width * ArtHeight / CanvasWidth);
+                int w = h * CanvasWidth / ArtHeight;
                 int center = _cover.Width * activity.FocusPercent / 100;
                 int left = Math.Max(0, Math.Min(center - w / 2, _cover.Width - w));
-                _crop = new Rectangle(left, 0, w, _cover.Height);
+                _crop = new Rectangle(left, (_cover.Height - h) * 3 / 10, w, h);
             }
-            _category = (activity.Group ?? activity.Category).ToUpperInvariant();
-            _symbol = AdventureArt.Symbol((int)AdventurePlanner.TypeFor(activity));
-            _progress = activity.Progress;
-            _progressWidth = _progress == null ? 0 : PixelText.Font(20, 1, true).MeasureString(_progress).Width;
-            // Leave the long form of the Vault name in search and details for large PvP goals.
-            if (_progressWidth > 100 && _category == "WIZARD'S VAULT") _category = "VAULT";
-            float room = CaptionWidth - 30 - (_progress == null ? 0 : _progressWidth + 10);
-            _typeScale = Math.Min(1, room / Math.Max(1, PixelText.Font(18, 1, true).MeasureString(_category).Width));
-            _daily = activity.Category == Activity.Daily;
-            _timing = item.Metric ?? (activity.Category == AdventureCatalog.Meta ? activity.UnscheduledStart : null);
-            _countdown = null;
+            _body = PixelText.Font(22, 1);
+            _category = activity.Group ?? activity.Category;
+            _value = activity.Progress ?? item.Metric ??
+                (activity.Category == AdventureCatalog.Meta ? activity.UnscheduledStart : null);
+            _emphasize = activity.Progress != null || item.Scheduled.HasValue || _value == "In season";
+            if (activity.Progress != null && _category == "Wizard's Vault" &&
+                _body.MeasureString(_category).Width + 14 + _body.MeasureString(_value).Width > CaptionWidth)
+                _category = "Vault";
+            _countdown = false;
             _lastSecond = -1;
             FitTitle();
         }
@@ -128,13 +128,12 @@ namespace AdventureGuide
         // Prefer a balanced two-line title to squeezing the whole name into a single line.
         private void FitTitle()
         {
-            const float preferredScale = 1.10f;
             _titleFace = PixelText.Font(36, 1, true);
             _line1 = _item.Title;
             _line2 = null;
             float best = _titleFace.MeasureString(_item.Title).Width;
-            _titleScale = preferredScale;
-            if (best * preferredScale <= CaptionWidth) return;
+            _titleScale = 1;
+            if (best <= CaptionWidth) return;
             for (int i = 0; i < _item.Title.Length; i++)
             {
                 if (_item.Title[i] != ' ') continue;
@@ -147,94 +146,82 @@ namespace AdventureGuide
             }
             // Menomonia bold has no sizes between 24 and 36. Fit the two lines
             // together instead of shrinking a slightly long title by a third.
-            _titleScale = Math.Min(preferredScale, CaptionWidth / best);
+            _titleScale = Math.Min(1, CaptionWidth / best);
         }
 
         internal void Paint(SpriteBatch batch, Vector2 strip, float ui, float opacity, DateTimeOffset now)
         {
-            if (_daily && _lastSecond != now.ToUnixTimeSeconds())
+            long second = now.ToUnixTimeSeconds();
+            if (_item.Scheduled.HasValue && _lastSecond != second)
             {
-                _lastSecond = now.ToUnixTimeSeconds();
-                long left = 86400 - _lastSecond % 86400;
-                _timing = $"Resets in {left / 3600:D2}:{left / 60 % 60:D2}:{left % 60:D2}";
-                _countdown = "Resets in";
-            }
-            else if (_item.Scheduled.HasValue && _lastSecond != now.ToUnixTimeSeconds())
-            {
-                _lastSecond = now.ToUnixTimeSeconds();
-                _timing = AdventurePlanner.StartLabel(_item.Scheduled.Value, now);
-                _countdown = _timing.StartsWith("Starts in ", StringComparison.Ordinal) ? "Starts in" :
-                    _timing.StartsWith("In ", StringComparison.Ordinal) ? "In" : null;
+                _lastSecond = second;
+                var start = _item.Scheduled.Value;
+                _value = AdventurePlanner.StartLabel(start, now);
+                _countdown = start.ToUnixTimeSeconds() > second;
             }
 
             var origin = (strip + _inset) * ui;
             float zoom = _width * ui / CanvasWidth;
             float light = _focus + (1 - _focus) * .72f * _hover;
-            void Layer(Texture2D texture, Rectangle crop, Color tint) =>
-                batch.Draw(texture, origin, crop, tint * opacity, 0, Vector2.Zero,
-                    new Vector2(CanvasWidth / crop.Width, CanvasHeight / crop.Height) * zoom, SpriteEffects.None, 0);
 
-            if (_cover == null)
-                Layer(ContentService.Textures.Pixel, new Rectangle(0, 0, 1, 1), new Color(34, 39, 38));
-            else
-                Layer(_cover, _crop, Color.Lerp(new Color(169, 177, 186), Color.White, light));
-            if (_shade != null) Layer(_shade, new Rectangle(0, 0, 368, 552), Color.White);
-
-            void Symbol(Rectangle crop, float x, float y, float size, Color color)
+            // A continuous base prevents a seam at fractional scales. No gradient
+            // crosses the illustration, and every card has the same outside edge.
+            var slate = Color.Lerp(new Color(37, 52, 62), new Color(48, 65, 75), light);
+            batch.Draw(ContentService.Textures.Pixel, origin, new Rectangle(0, 0, 1, 1), slate * opacity, 0, Vector2.Zero,
+                new Vector2(CanvasWidth, CanvasHeight) * zoom, SpriteEffects.None, 0);
+            if (_cover != null)
             {
-                if (_shade == null) return;
-                var point = origin + new Vector2(x, y - size / 2) * zoom;
-                batch.Draw(_shade, point, crop, color * opacity, 0, Vector2.Zero,
-                    size * zoom / crop.Width, SpriteEffects.None, 0);
+                var tint = Color.Lerp(new Color(224, 224, 224), Color.White, light);
+                batch.Draw(_cover, origin, _crop, tint * opacity, 0, Vector2.Zero,
+                    new Vector2((float)CanvasWidth / _crop.Width, (float)ArtHeight / _crop.Height) * zoom, SpriteEffects.None, 0);
             }
+            if (_atlas != null)
+                batch.Draw(_atlas, origin, new Rectangle(0, 0, CanvasWidth, CanvasHeight), Color.White * opacity,
+                    0, Vector2.Zero, zoom, SpriteEffects.None, 0);
 
             void Text(string text, BitmapFont face, float x, float y, Color color, float factor = 1)
             {
-                float size = factor * zoom;
                 var point = origin + new Vector2(x, y - face.MeasureString(text).Height * factor / 2) * zoom;
-                batch.DrawString(face, text, point + Vector2.One * zoom * 1.5f, Color.Black * opacity,
-                    0, Vector2.Zero, size, SpriteEffects.None, 0);
-                batch.DrawString(face, text, point, color * opacity, 0, Vector2.Zero, size, SpriteEffects.None, 0);
+                batch.DrawString(face, text, point, color * opacity, 0, Vector2.Zero, factor * zoom, SpriteEffects.None, 0);
             }
 
-            var warm = Color.Lerp(AdventureArt.Brass, FieldWindow.Gold, light);
-            var paper = new Color(214, 221, 217);
-            var headline = Color.Lerp(paper, AdventureArt.Parchment, light);
-            float last = _timing == null ? 452 : 406;
-            float first = _line2 == null ? last : last - 40 * _titleScale;
-            float category = first - 20 * _titleScale - 19;
-            Symbol(_symbol, Inset, category, 22, warm);
-            Text(_category, PixelText.Font(18, 1, true), Inset + 30, category, warm, _typeScale);
-            if (_progress != null)
-                Text(_progress, PixelText.Font(20, 1, true), CanvasWidth - Inset - _progressWidth, category,
-                    Color.Lerp(paper, AdventureArt.Aqua, light));
-            Text(_line1, _titleFace, Inset, first, headline, _titleScale);
-            if (_line2 != null) Text(_line2, _titleFace, Inset, last, headline, _titleScale);
-
-            if (_timing == null) return;
-            var prefix = PixelText.Font(22, 1);
-            var digits = PixelText.Font(24, 1, true);
-            var emphasis = Color.Lerp(paper, FieldWindow.Gold, light);
-            var secondary = Color.Lerp(new Color(173, 187, 191), paper, light);
-            if (_countdown == null)
+            float first = _line2 == null ? 410 : 402 - 19 * _titleScale;
+            Text(_line1, _titleFace, Inset, first, AdventureArt.Parchment, _titleScale);
+            if (_line2 != null)
+                Text(_line2, _titleFace, Inset, first + 38 * _titleScale, AdventureArt.Parchment, _titleScale);
+            Text(_category, _body, Inset, MetadataY, AdventureArt.Secondary);
+            if (_value == null) return;
+            var accent = _emphasize ? Color.Lerp(AdventureArt.Secondary, FieldWindow.Gold, light) : AdventureArt.Secondary;
+            float cursor = CanvasWidth - Inset;
+            if (_countdown)
             {
-                Text(_timing, prefix, Inset, 459, _item.Scheduled.HasValue || _timing == "In season" ? emphasis : secondary);
-                return;
+                // Work from the right so changing hour and minute widths leave the
+                // seconds fixed. Only numeric countdowns use tabular advances.
+                float digitWidth = _body.MeasureString("0").Width;
+                for (int i = _value.Length - 1; i >= 0; i--)
+                {
+                    char digit = _value[i];
+                    string glyph = AdventureArt.ClockGlyph(digit);
+                    float actual = _body.MeasureString(glyph).Width;
+                    float slot = digit == ':' ? actual : digitWidth;
+                    cursor -= slot;
+                    Text(glyph, _body, cursor + (slot - actual) / 2, MetadataY, accent);
+                }
+                if (_atlas != null)
+                {
+                    cursor -= 28;
+                    var point = origin + new Vector2(cursor, MetadataY - 10) * zoom;
+                    batch.Draw(_atlas, point, AdventureArt.Clock, accent * opacity, 0, Vector2.Zero,
+                        20 * zoom / AdventureArt.Clock.Width, SpriteEffects.None, 0);
+                }
             }
-
-            Symbol(AdventureArt.Clock, Inset, 459, 20, Color.Lerp(new Color(186, 196, 197), FieldWindow.Gold, light));
-            Text(_countdown, prefix, Inset + 29, 459, secondary);
-            // Give every digit the same advance. Narrow glyphs sit in the middle of their slot.
-            float cursor = Inset + 29 + prefix.MeasureString(_countdown).Width + 8;
-            float digitWidth = digits.MeasureString("0").Width;
-            for (int i = _countdown.Length + 1; i < _timing.Length; i++)
+            else
             {
-                char digit = _timing[i];
-                string glyph = digit == ':' ? ":" : Digits[digit - '0'];
-                float actual = digits.MeasureString(glyph).Width;
-                float slot = digit == ':' ? actual : digitWidth;
-                Text(glyph, digits, cursor + (slot - actual) / 2, 459, emphasis);
-                cursor += slot;
+                float width = _body.MeasureString(_value).Width;
+                float room = CaptionWidth - _body.MeasureString(_category).Width - 14;
+                float factor = Math.Min(1, room / Math.Max(1, width));
+                cursor -= width * factor;
+                Text(_value, _body, cursor, MetadataY, accent, factor);
             }
         }
     }

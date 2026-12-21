@@ -28,10 +28,10 @@ for (int minute = 0; minute < 1440; minute++)
     var all = AdventurePlanner.Rank(null, 50, now);
     PackageTests.Require(all.Count == offline.Count && offline.SetEquals(all.Select(t => t.Id)),
         $"Wrong offline activities at minute {minute}");
-    // Simultaneous events still need a countdown or a scheduled-now label.
+    // Simultaneous events still need a countdown or a start label.
     foreach (var cover in all.Take(AdventureCarousel.Capacity))
         PackageTests.Require(cover.Scheduled is DateTimeOffset start &&
-            (start > now || AdventurePlanner.StartLabel(start, now) == "Scheduled now"),
+            (start > now || AdventurePlanner.StartLabel(start, now) == "Due now"),
             $"Missing opening countdown on {cover.Id} at minute {minute}");
     foreach (var type in types)
     {

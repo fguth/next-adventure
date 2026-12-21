@@ -1,9 +1,9 @@
 using System;
 using Blish_HUD;
 using Blish_HUD.Controls;
-using FieldUi;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using MonoGame.Extended.BitmapFonts;
 using Quoxdoo.UI;
 
 namespace AdventureGuide
@@ -12,7 +12,8 @@ namespace AdventureGuide
     {
         private Activity _activity;
         private string _duration;
-        private readonly Texture2D _ink;
+        private string _reset;
+        private long _lastSecond = -1;
 
         internal Activity Activity
         {
@@ -23,9 +24,8 @@ namespace AdventureGuide
             }
         }
 
-        internal AdventureLocation(Texture2D ink)
+        internal AdventureLocation()
         {
-            _ink = ink;
             SpriteBatchParameters = new SpriteBatchParameters(transformMatrix: Matrix.Identity);
         }
 
@@ -34,28 +34,20 @@ namespace AdventureGuide
             if (_activity == null) return;
             float scale = GameService.Graphics.UIScaleMultiplier;
             var area = PixelText.Bounds(this, scale);
-            var title = PixelText.Font(24, scale, true);
             var font = PixelText.Font(16, scale);
-            PixelText.Draw(batch, this, _activity.Map, title, area, AdventureArt.Parchment);
             int end = area.Right;
+            if (_activity.Category == Activity.Daily)
+                end = DrawReset(batch, area, font, scale) - (int)(18 * scale);
+
+            var title = PixelText.Fit(_activity.Map, PixelText.Font(22, scale, true), end - area.X - (int)(160 * scale));
+            PixelText.Draw(batch, this, _activity.Map, title, area, AdventureArt.Parchment);
             area.X += (int)(title.MeasureString(_activity.Map).Width + 16 * scale);
-            if (_activity.Detail != null)
-            {
-                PixelText.Draw(batch, this, "•", font, area, FieldWindow.Muted);
-                area.X += (int)(font.MeasureString("•").Width + 13 * scale);
-                PixelText.Draw(batch, this, _duration, PixelText.Fit(_duration, font, end - area.X), area, AdventureArt.Aqua);
-                return;
-            }
-            if (_ink != null)
-            {
-                int side = (int)Math.Round(16 * scale);
-                batch.DrawOnCtrl(this, _ink, new Rectangle(area.X, area.Y + (area.Height - side) / 2, side, side),
-                    AdventureArt.Hourglass, AdventureArt.Brass);
-                area.X += (int)Math.Round(22 * scale);
-            }
+            PixelText.Draw(batch, this, "•", font, area, AdventureArt.Secondary);
+            area.X += (int)(font.MeasureString("•").Width + 13 * scale);
             if (_activity.Minutes == 0)
             {
-                PixelText.Draw(batch, this, _duration, font, area, FieldWindow.Muted);
+                var detail = PixelText.Fit(_duration, font, end - area.X);
+                PixelText.Draw(batch, this, _duration, detail, area, AdventureArt.Secondary);
                 return;
             }
 
@@ -65,9 +57,36 @@ namespace AdventureGuide
             int offset = number.YOffset - tilde.YOffset + (number.Height - tilde.Height) / 2;
             var mark = area;
             mark.Y += offset;
-            PixelText.Draw(batch, this, "~", font, mark, FieldWindow.Muted);
+            PixelText.Draw(batch, this, "~", font, mark, AdventureArt.Secondary);
             area.X += (int)font.MeasureString("~").Width + (int)Math.Round(2 * scale);
-            PixelText.Draw(batch, this, _duration, font, area, FieldWindow.Muted);
+            PixelText.Draw(batch, this, _duration, font, area, AdventureArt.Secondary);
+        }
+
+        // Every daily shares the same deadline. Reserve one fixed set of digit
+        // slots at the right of the location row, including on the Festivals tab.
+        private int DrawReset(SpriteBatch batch, Rectangle area, BitmapFont font, float scale)
+        {
+            var now = DateTimeOffset.UtcNow;
+            if (now.ToUnixTimeSeconds() != _lastSecond)
+            {
+                _lastSecond = now.ToUnixTimeSeconds();
+                _reset = AdventurePlanner.ResetClock(now);
+            }
+            const string label = "Resets in";
+            int right = area.Right;
+            int width = (int)font.MeasureString("0").Width;
+            for (int i = _reset.Length - 1; i >= 0; i--)
+            {
+                string glyph = AdventureArt.ClockGlyph(_reset[i]);
+                area.Width = glyph == ":" ? (int)font.MeasureString(glyph).Width : width;
+                right -= area.Width;
+                area.X = right;
+                PixelText.Draw(batch, this, glyph, font, area, AdventureArt.Secondary, HorizontalAlignment.Center);
+            }
+            area.Width = (int)font.MeasureString(label).Width;
+            area.X = right - area.Width - (int)(6 * scale);
+            PixelText.Draw(batch, this, label, font, area, AdventureArt.Secondary);
+            return area.X;
         }
     }
 }

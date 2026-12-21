@@ -46,18 +46,22 @@ namespace AdventureGuide
             var start = shaman.Scheduled.Value;
             Require(start == now.AddMinutes(5) && AdventureCatalog.ById[shaman.Id].Duration == "~10 min",
                 "card duration excludes wait");
-            Require(AdventurePlanner.StartLabel(start, now) == "Starts in 05:00" &&
-                AdventurePlanner.StartLabel(start, now.AddSeconds(1)) == "Starts in 04:59" &&
-                AdventurePlanner.StartLabel(start, start.AddMilliseconds(-1)) == "Starts in 00:01",
+            Require(AdventurePlanner.StartLabel(start, now) == "05:00" &&
+                AdventurePlanner.StartLabel(start, now.AddSeconds(1)) == "04:59" &&
+                AdventurePlanner.StartLabel(start, start.AddMilliseconds(-1)) == "00:01",
                 "live countdown and final second");
-            Require(AdventurePlanner.StartLabel(start, start.AddSeconds(-3723)) == "In 1:02:03" &&
-                AdventurePlanner.StartLabel(start, start.AddHours(-1)) == "In 1:00:00" &&
-                AdventurePlanner.StartLabel(start, start.AddSeconds(-3599)) == "Starts in 59:59",
+            Require(AdventurePlanner.StartLabel(start, start.AddSeconds(-3723)) == "1:02:03" &&
+                AdventurePlanner.StartLabel(start, start.AddHours(-1)) == "1:00:00" &&
+                AdventurePlanner.StartLabel(start, start.AddSeconds(-3599)) == "59:59",
                 "hour countdown and transition to minutes");
-            Require(AdventurePlanner.StartLabel(start, start) == "Scheduled now" &&
-                AdventurePlanner.StartLabel(start, start.AddSeconds(59)) == "Scheduled now" &&
-                AdventurePlanner.StartLabel(start, start.AddMinutes(1)) == $"Scheduled {start.ToLocalTime():HH:mm}",
+            Require(AdventurePlanner.StartLabel(start, start) == "Due now" &&
+                AdventurePlanner.StartLabel(start, start.AddSeconds(59)) == "Due now" &&
+                AdventurePlanner.StartLabel(start, start.AddMinutes(1)) == $"At {start.ToLocalTime():HH:mm}",
                 "scheduled minute and elapsed start time");
+            var reset = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero).ToOffset(TimeSpan.FromHours(-5));
+            Require(AdventurePlanner.ResetClock(reset.AddMilliseconds(-1)) == "00:00:01" &&
+                AdventurePlanner.ResetClock(reset) == "24:00:00" &&
+                AdventurePlanner.ResetClock(reset.AddSeconds(1)) == "23:59:59", "daily reset uses UTC");
             Require(AdventureCatalog.ById["silverwastes"].UnscheduledStart == "Map dependent" &&
                 AdventureCatalog.ById["bandithaunt"].UnscheduledStart == "Anytime", "untimed card labels");
             Require(AdventurePlanner.Rank(null, 0, start.AddSeconds(59)).Single(t => t.Id == shaman.Id)
@@ -78,7 +82,7 @@ namespace AdventureGuide
             Require(core.Any(t => t.Id == "triple_trouble_wurm") && core.Any(t => t.Id == "karka_queen") &&
                 !core.Any(t => t.Id is "drakkar" or "mists_and_monsters_titans"), "core world boss access");
             var late = now.AddMinutes(-20).ToOffset(TimeSpan.FromHours(-5));
-            Require(AdventurePlanner.StartLabel(now.AddMinutes(-10), late) == "Starts in 10:00",
+            Require(AdventurePlanner.StartLabel(now.AddMinutes(-10), late) == "10:00",
                 "countdown across UTC midnight");
             Require(AdventurePlanner.Rank(profile, 0, late, AdventureType.Bosses)
                 .Single(a => a.Id == "tequatl_the_sunless").Scheduled == now.AddMinutes(-10),

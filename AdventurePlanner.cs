@@ -63,9 +63,15 @@ namespace AdventureGuide
         internal static string StartLabel(DateTimeOffset start, DateTimeOffset now)
         {
             long seconds = start.ToUnixTimeSeconds() - now.ToUnixTimeSeconds();
-            if (seconds >= 3600) return $"In {seconds / 3600}:{seconds / 60 % 60:D2}:{seconds % 60:D2}";
-            if (seconds > 0) return $"Starts in {seconds / 60:D2}:{seconds % 60:D2}";
-            return seconds > -60 ? "Scheduled now" : $"Scheduled {start.ToLocalTime():HH:mm}";
+            if (seconds >= 3600) return $"{seconds / 3600}:{seconds / 60 % 60:D2}:{seconds % 60:D2}";
+            if (seconds > 0) return $"{seconds / 60:D2}:{seconds % 60:D2}";
+            return seconds > -60 ? "Due now" : $"At {start.ToLocalTime():HH:mm}";
+        }
+
+        internal static string ResetClock(DateTimeOffset now)
+        {
+            long left = 86400 - now.ToUnixTimeSeconds() % 86400;
+            return $"{left / 3600:D2}:{left / 60 % 60:D2}:{left % 60:D2}";
         }
 
         public static IReadOnlyList<Recommendation> Rank(AdventureProfile profile, int mapId,

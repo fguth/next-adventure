@@ -27,7 +27,8 @@ namespace AdventureGuide
             var vault = WizardVault.Read(Objectives, day);
             var remaining = vault.Remaining.Single();
             Require(vault.Total == 5 && remaining.Id == "vault-3" && remaining.Progress == "6/10" &&
-                remaining.Detail.Contains("10 Astral Acclaim") && remaining.Group == "Wizard's Vault" &&
+                remaining.Detail.Contains("10 Astral Acclaim") && !remaining.Detail.Contains(remaining.Progress) &&
+                remaining.Group == "Wizard's Vault" &&
                 remaining.Map == "Lowland Shore" && AdventureWaypoints.For(remaining)?.Id == 3758,
                 "individual targets, claims and progress are independent of the Vault chest");
             Require(remaining.FocusPercent == AdventureCatalog.ById["ruminant"].FocusPercent &&
