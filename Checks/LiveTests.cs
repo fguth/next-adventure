@@ -52,9 +52,25 @@ namespace AdventureGuide
             var live = new AdventureRotation(date, "wintersday", daily, timers, more, count);
             var activities = AdventurePlanner.Rank(null, 0, start, AdventureType.All, live);
             var festivals = AdventurePlanner.Rank(null, 0, start, AdventureType.Festivals, live);
-            Require(activities.Count(t => t.Badge == "Happening Now") == 1 &&
+            Require(activities[0].Scheduled <= start && activities[0].Badge == "Happening Now" &&
+                activities.Single(t => t.Id == "wintersday").Scheduled == null &&
                 activities.Single(t => t.Id == "boss-new_boss").Badge == "Schedule Unknown",
-                "only the active festival should be labeled as happening now");
+                "active encounters lead even during a festival and unknown schedules stay unknown");
+            var changed = new AdventureRotation(date, timers: new System.Collections.Generic.Dictionary<string, int[]>
+            {
+                ["chak"] = [90, 1435, 1420],
+                ["svanir_shaman_chief"] = [1438, 135]
+            });
+            var afterReset = start.AddMinutes(4).ToOffset(TimeSpan.FromHours(6));
+            var running = AdventurePlanner.Rank(null, 0, afterReset, AdventureType.All, changed)
+                .TakeWhile(t => t.Badge == "Happening Now")
+                .Where(t => t.Id is "chak" or "svanir_shaman_chief").ToArray();
+            Require(running.Length == 2 && running[0].Id == "svanir_shaman_chief" && running[0].Scheduled == start.AddMinutes(-2) &&
+                running[1].Scheduled == start.AddMinutes(-5), "latest live starts survive UTC midnight, newest first");
+            var expired = AdventurePlanner.Rank(null, 0, start.AddMinutes(20), AdventureType.Events, changed)
+                .Single(t => t.Id == "chak");
+            Require(expired.Badge == null && expired.Scheduled == start.AddMinutes(90),
+                "a cross-midnight encounter expires into the next live start");
             Require(festivals.Count == 7 && festivals[0].Id == "wintersday" &&
                 festivals[1].Id == "daily-1262", "current festival and its dailies lead the seasonal tab");
             Require(activities.Single(t => t.Id == "dry-top").Scheduled == start.AddMinutes(41) &&

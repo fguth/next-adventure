@@ -31,10 +31,9 @@ namespace AdventureGuide
 
             var now = new DateTimeOffset(2026, 12, 17, 0, 10, 0, TimeSpan.Zero);
             var local = AdventurePlanner.Rank(null, 50, now);
-            var next = all.Where(a => a.Starts != null).Select(a => a.Starts.Min(t => (t + 1440 - 10) % 1440))
-                .Order().Take(AdventureCarousel.Capacity).Select(wait => (DateTimeOffset?)now.AddMinutes(wait));
-            Require(local.Take(AdventureCarousel.Capacity).Select(t => t.Scheduled).SequenceEqual(next),
-                "open with the next starts, including simultaneous events");
+            var ongoing = local.TakeWhile(t => t.Badge == "Happening Now").Select(t => t.Id).ToHashSet();
+            Require(ongoing.Contains("admiral_taidha_covington") && ongoing.Contains("tequatl_the_sunless") &&
+                !ongoing.Contains("silverwastes"), "simultaneous bosses lead without guessing map progress");
             Require(local.First(t => !t.Scheduled.HasValue).Id == "urmaug" &&
                 AdventurePlanner.Rank(null, 50, now, AdventureType.Puzzles).First().Id == "urmaug",
                 "nearby adventures lead the unscheduled choices");
@@ -64,12 +63,17 @@ namespace AdventureGuide
                 AdventurePlanner.ResetClock(reset.AddSeconds(1)) == "23:59:59", "daily reset uses UTC");
             Require(AdventureCatalog.ById["silverwastes"].UnscheduledStart == "Start Time Varies" &&
                 AdventureCatalog.ById["bandithaunt"].UnscheduledStart == "Anytime", "untimed card labels");
-            Require(AdventurePlanner.Rank(null, 0, start.AddSeconds(59)).Single(t => t.Id == shaman.Id)
-                .Reason.Contains("Starting Now"),
-                "scheduled minute");
-            Require(AdventurePlanner.Rank(null, 0, start.AddMinutes(1), AdventureType.Bosses)
-                .Single(a => a.Id == shaman.Id).Scheduled == start.AddHours(2),
-                "advance to next occurrence after the scheduled minute");
+            var end = start.AddMinutes(10);
+            foreach (var instant in new[] { start, start.AddMinutes(1), end.AddMilliseconds(-1) })
+            {
+                var boss = AdventurePlanner.Rank(null, 0, instant, AdventureType.Bosses)
+                    .TakeWhile(t => t.Badge == "Happening Now").Single(t => t.Id == shaman.Id);
+                Require(boss.Scheduled == start && boss.Reason.Contains($"Estimated end at {end.ToLocalTime():HH:mm}"),
+                    "keep the original start and estimated end throughout the encounter");
+            }
+            var next = AdventurePlanner.Rank(null, 0, end, AdventureType.Bosses).Single(t => t.Id == shaman.Id);
+            Require(next.Scheduled == start.AddHours(2) && next.Badge == null,
+                "restore the countdown exactly at the estimated end");
 
             var profile = new AdventureProfile
             {
@@ -222,8 +226,11 @@ namespace AdventureGuide
                 new[] { "chak", "tarir", "aetherblades", "silverwastes", "dry-top" })),
                 "repeatable map events remain after completing the bounty achievement");
             Require(AdventurePlanner.Rank(profile, 0, now.AddMinutes(21), AdventureType.Events)
+                .TakeWhile(t => t.Badge == "Happening Now").Single(t => t.Id == "chak").Scheduled == now.AddMinutes(20),
+                "repeatable meta-event stays at the front while underway");
+            Require(AdventurePlanner.Rank(profile, 0, now.AddMinutes(45), AdventureType.Events)
                 .Single(t => t.Id == "chak").Scheduled == now.AddMinutes(140),
-                "repeatable map event rolls to the next start on the same day");
+                "repeatable meta-event rolls to the next start after 25 minutes");
         }
     }
 }

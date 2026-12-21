@@ -149,8 +149,11 @@ namespace AdventureGuide
 
         protected override Entry RestoreChoice(int index)
         {
-            // If a selected objective was completed, keep the next card in its slot.
-            if (index < 0 && Selected?.Id.StartsWith("vault-", StringComparison.Ordinal) == true)
+            // Stay in this slot when an objective disappears or a selected encounter
+            // ends. Following its ID would jump to the next run, often hours away.
+            bool expired = index >= 0 && Selected?.Metric == AdventurePlanner.HappeningNow &&
+                Selected.Scheduled.HasValue && Results[index].Metric != AdventurePlanner.HappeningNow;
+            if (expired || (index < 0 && Selected?.Id.StartsWith("vault-", StringComparison.Ordinal) == true))
                 index = Math.Min(_carousel.Selected, Results.Length - 1);
             _carousel.Refresh(Results.Length, index);
             return _carousel.Selected < 0 ? null : Results[_carousel.Selected];
@@ -274,7 +277,8 @@ namespace AdventureGuide
                 _types[i].Highlighted = _type == (AdventureType)i;
             var live = _live.Snapshot;
             _art.Rotation = _type == AdventureType.Daily ? _account.Vault?.PrependTo(live) ?? live : live;
-            _types[0].BasicTooltipText = "Upcoming events appear first.\n" + _live.ScheduleStatus + "\n" + _account.Status;
+            _types[0].BasicTooltipText = "Ongoing events appear first, followed by upcoming events.\n" +
+                "Happening Now uses estimated event durations.\n" + _live.ScheduleStatus + "\n" + _account.Status;
             _types[(int)AdventureType.Bosses].BasicTooltipText =
                 "Timers include any events leading up to the world boss.";
             _types[(int)AdventureType.Events].BasicTooltipText =

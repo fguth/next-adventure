@@ -1,6 +1,6 @@
 # <img src="Listing/hero.png" alt="" width="48" height="48" align="center"> Quoxdoo's Next Adventure
 
-**What starts next in Tyria?** Compare countdowns, check how long each adventure takes and find the starting waypoint in [Blish HUD](https://blishhud.com/).
+**What’s happening in Tyria?** Find an event to join now, compare upcoming starts and find the starting waypoint in [Blish HUD](https://blishhud.com/).
 
 ![Quoxdoo's Next Adventure open in Guild Wars 2 with The Shatterer selected](Listing/in-game.png)
 
@@ -14,10 +14,10 @@ Press **Ctrl+Shift+A** or click the compass. Use the mouse wheel or arrows to br
 
 | Battle The Shatterer | Finish today's objectives |
 | --- | --- |
-| ![The Shatterer's countdown and the route to Lowland Burns](Listing/bosses.png) | ![Daily cards with sample Wizard's Vault progress](Listing/daily.png) |
-| The cover counts down to the fight. Allow about 15 minutes for the encounter, plus travel time. | With **Account** and **Progression**, unfinished [Wizard's Vault objectives](DAILY.md) appear first with progress and Astral Acclaim. |
+| ![The Shatterer marked Happening Now and the route to Lowland Burns](Listing/bosses.png) | ![Daily cards with sample Wizard's Vault progress](Listing/daily.png) |
+| The Shatterer shows **Happening Now** for about 15 minutes. Hover over the map name for the estimated end time. | With **Account** and **Progression**, unfinished [Wizard's Vault objectives](DAILY.md) appear first with progress and Astral Acclaim. |
 
-- [All](Listing/adventures.png) shows the next scheduled events first. **World Bosses** and **Events** cover [15 world bosses](BOSSES.md) and [74 event routes](METAS.md) across expansions, Living World, public instances and Convergences.
+- [All](Listing/adventures.png) shows ongoing world bosses and meta-events first, followed by upcoming events. **World Bosses** and **Events** cover [15 world bosses](BOSSES.md) and [74 event routes](METAS.md) across expansions, Living World, public instances and Convergences.
 - **Daily** shows [public achievements](DAILY.md#public-achievements) and Vault progress on the cards. Look beside the map name for the shared reset countdown. Hover over the map name for the full objective or the tab for Vault status.
 - Browse [six festivals](FESTIVALS.md), jumping puzzles, [races](Listing/races.png), mastery insights and a skyscale route at your own pace.
 
@@ -50,7 +50,7 @@ The guide checks your Vault when authorized, then about once a minute while open
 <details>
 <summary>How schedules and public dailies update</summary>
 
-Of 74 event routes, 49 have fixed starts and 25 show **Start Time Varies** because they depend on map progress. The clock below the title counts down to the start. **Starting Now** marks the scheduled minute. Timers tick every second. The guide reorders cards every minute and preserves your selection while available. Allow extra time for queues.
+Of 74 event routes, 49 have fixed starts and 25 show **Start Time Varies** because they depend on map progress. At the scheduled start, world bosses and meta-events show **Happening Now**, newest start first. Once the estimated duration passes, the card counts down to the next occurrence. If you had that card selected, you keep your place in the row. Timing can vary by map instance.
 
 At startup and every six hours while open, the guide checks ArenaNet's boss roster and [68 GW2 Wiki schedules](TIMERS.md). Built-in times work offline. Public dailies refresh at startup, at UTC reset and every 30 minutes while open. Overdue checks run when you reopen the guide.
 

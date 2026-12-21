@@ -203,7 +203,7 @@ namespace AdventureGuide
         internal void Paint(SpriteBatch batch, Vector2 strip, float ui, float opacity, DateTimeOffset now)
         {
             long second = now.ToUnixTimeSeconds();
-            if (_item.Scheduled.HasValue && _lastSecond != second)
+            if (_item.Scheduled.HasValue && _item.Metric == null && _lastSecond != second)
             {
                 _lastSecond = second;
                 var start = _item.Scheduled.Value;

@@ -87,13 +87,26 @@ namespace AdventureGuide
             return $"{left / 3600:D2}:{left / 60 % 60:D2}:{left % 60:D2}";
         }
 
+        // A negative offset keeps the current occurrence, even if it began yesterday.
+        // Public timers can arrive in any order, so find both neighbors in one pass.
+        private static int StartOffset(int[] starts, int minute, int duration)
+        {
+            int next = 1440, elapsed = 1440;
+            foreach (int start in starts)
+            {
+                next = Math.Min(next, (start + 1440 - minute) % 1440);
+                elapsed = Math.Min(elapsed, (minute + 1440 - start) % 1440);
+            }
+            return elapsed < duration ? -elapsed : next;
+        }
+
         public static IReadOnlyList<Recommendation> Rank(AdventureProfile profile, int mapId,
             DateTimeOffset now, AdventureType type = AdventureType.All, AdventureRotation rotation = null)
         {
             var player = profile ?? new AdventureProfile();
             var utc = now.UtcDateTime;
             int minute = utc.Hour * 60 + utc.Minute;
-            var choices = new List<(Recommendation Trip, int Score)>();
+            var choices = new List<(Recommendation Trip, DateTimeOffset? OngoingStart, int Score)>();
             var live = rotation ?? AdventureRotation.Empty;
             foreach (var a in AdventureCatalog.All.Concat(live.Extras(utc.Date)))
             {
@@ -108,10 +121,10 @@ namespace AdventureGuide
                 if (a.Mount != null && player.Mounts?.Contains(a.Mount) == false) continue;
                 if (player.Access != null && !HasAccess(player.Access, a.Expansion)) continue;
 
-                // A scheduled minute is a start time, not a claim that the
-                // event is running in this player's instance.
                 var starts = live.StartsFor(a);
-                int wait = starts == null ? 0 : starts.Min(start => (start + 1440 - minute) % 1440);
+                int duration = a.Category is Activity.Boss or AdventureCatalog.Meta ? a.Minutes : 0;
+                int offset = starts == null ? 0 : StartOffset(starts, minute, duration);
+                bool ongoing = starts != null && duration > 0 && offset <= 0;
 
                 var reasons = new List<string>();
                 int score = active ? 400 : a.Category == Activity.Daily ? 200 : 0;
@@ -122,10 +135,11 @@ namespace AdventureGuide
                 }
                 reasons.Add(CardType(a));
                 DateTimeOffset? scheduled = starts == null ? (DateTimeOffset?)null :
-                    new DateTimeOffset(utc.Date.AddMinutes(minute + wait));
+                    new DateTimeOffset(utc.Date.AddMinutes(minute + offset));
                 if (scheduled.HasValue)
                 {
-                    reasons.Add(wait == 0 ? StartingNow : $"Starts at {scheduled.Value.ToLocalTime():HH:mm}");
+                    reasons.Add(ongoing ? $"Estimated end at {scheduled.Value.AddMinutes(duration).ToLocalTime():HH:mm}" :
+                        offset == 0 ? StartingNow : $"Starts at {scheduled.Value.ToLocalTime():HH:mm}");
                     // A boss kill can earn an egg infusion too, if that objective is still open.
                     if (a.Category == Activity.Boss && player.Count(6984) > 0 && !player.Done(6984))
                     {
@@ -151,17 +165,18 @@ namespace AdventureGuide
                     score += 8;
 
                 string hint = HintFor(a, player);
-                string badge = festival ? (active ? HappeningNow : "Seasonal") :
+                string badge = ongoing || active ? HappeningNow : festival ? "Seasonal" :
                     a.Category == Activity.Boss && starts == null ? "Schedule Unknown" : null;
                 var note = string.Join("  •  ", reasons);
                 if (a.More != null) note += "\n" + a.More;
                 var trip = new Recommendation(a, hint, note, scheduled, badge);
-                choices.Add((trip, score));
+                choices.Add((trip, ongoing ? scheduled : null, score));
             }
 
-            // Put live countdowns first. Break ties and rank open-ended
-            // adventures by proximity, account progress and mount access.
-            return choices.OrderBy(x => x.Trip.Scheduled ?? DateTimeOffset.MaxValue)
+            // Lead with encounters that just began, then count down to future starts.
+            // Festivals share the badge but have no timed occurrence.
+            return choices.OrderByDescending(x => x.OngoingStart)
+                .ThenBy(x => x.Trip.Scheduled ?? DateTimeOffset.MaxValue)
                 .ThenByDescending(x => x.Score).Select(x => x.Trip).ToArray();
         }
 

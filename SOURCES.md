@@ -1,6 +1,6 @@
 # Quoxdoo's Next Adventure data notes
 
-Version **1.3.8** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes public daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
+Version **1.3.9** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes public daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
 
 | Data | Source and behavior |
 | --- | --- |
@@ -53,7 +53,7 @@ For [Wizard's Vault dailies](https://wiki.guildwars2.com/wiki/API%3A2/account/wi
 
 ## Times and routes
 
-All starts use UTC. The planner sorts upcoming starts chronologically within each activity tab. Proximity and account progress break ties and help rank unscheduled activities. The cover shows the countdown. The map name and duration appear together above the steps. Travel time, map queues, instance progress and group success can vary. For a longer collection, the estimate covers one session of work.
+All starts use UTC. The planner shows **Happening Now** for scheduled world bosses and meta-events from the most recent start until the estimated duration elapses, even across midnight. These cards appear first, newest start first. Upcoming starts follow in chronological order. Proximity and account progress break ties and help rank unscheduled activities. The cover shows the countdown. The map name and duration appear together above the steps. Travel time, map queues, instance progress and group success can vary. For a longer collection, the estimate covers one session of work.
 
 - The [east gate assault](https://wiki.guildwars2.com/wiki/Slay_the_octovine%21_%28eastgate%29) describes the bomb mechanic in Tarir.
 

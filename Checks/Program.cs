@@ -28,11 +28,13 @@ for (int minute = 0; minute < 1440; minute++)
     var all = AdventurePlanner.Rank(null, 50, now);
     PackageTests.Require(all.Count == offline.Count && offline.SetEquals(all.Select(t => t.Id)),
         $"Wrong offline activities at minute {minute}");
-    // Simultaneous events still need a countdown or a start label.
+    // All ongoing encounters must form a single group ahead of countdowns.
+    PackageTests.Require(!all.SkipWhile(t => t.Badge == "Happening Now").Any(t => t.Badge == "Happening Now"),
+        $"Ongoing encounter behind a future start at minute {minute}");
     foreach (var cover in all.Take(AdventureCarousel.Capacity))
         PackageTests.Require(cover.Scheduled is DateTimeOffset start &&
-            (start > now || AdventurePlanner.StartLabel(start, now) == "Starting Now"),
-            $"Missing opening countdown on {cover.Id} at minute {minute}");
+            (start > now || cover.Badge == "Happening Now" || AdventurePlanner.StartLabel(start, now) == "Starting Now"),
+            $"Missing opening status on {cover.Id} at minute {minute}");
     foreach (var type in types)
     {
         var trips = type == AdventureType.All ? all : AdventurePlanner.Rank(null, 50, now, type);
@@ -54,16 +56,27 @@ for (int minute = 0; minute < 1440; minute++)
             PackageTests.Require(trips.Count > 0 && trips.Select(t => t.Id).SequenceEqual(expected.Select(t => t.Id)),
                 $"Wrong activity list for {type} at minute {minute}");
         }
-        var previous = DateTimeOffset.MinValue;
+        var previousOngoing = DateTimeOffset.MaxValue;
+        var previousUpcoming = DateTimeOffset.MinValue;
         foreach (var trip in trips)
         {
-            var starts = AdventureCatalog.ById[trip.Id].Starts;
+            var activity = AdventureCatalog.ById[trip.Id];
+            var starts = activity.Starts;
             DateTimeOffset? next = starts == null ? null :
                 midnight.AddMinutes(starts.FirstOrDefault(value => value >= minute, 1440 + starts[0]));
+            bool ongoing = false;
+            if (starts != null && activity.Category is Activity.Boss or AdventureCatalog.Meta)
+            {
+                var previousStart = midnight.AddMinutes(starts.LastOrDefault(t => t <= minute, starts[^1] - 1440));
+                ongoing = now < previousStart.AddMinutes(activity.Minutes);
+                if (ongoing) next = previousStart;
+            }
             var current = trip.Scheduled ?? DateTimeOffset.MaxValue;
-            PackageTests.Require(trip.Scheduled == next && current >= previous,
+            bool inOrder = ongoing ? current <= previousOngoing : current >= previousUpcoming;
+            PackageTests.Require((trip.Badge == "Happening Now") == ongoing && trip.Scheduled == next && inOrder,
                 $"Wrong start or order for {trip.Id} in {type} at minute {minute}");
-            previous = current;
+            if (ongoing) previousOngoing = current;
+            else previousUpcoming = current;
         }
     }
 }
