@@ -1,12 +1,12 @@
 # <img src="Listing/hero.png" alt="" width="48" height="48" align="center"> Quoxdoo's Next Adventure
 
-**What’s happening in Tyria?** Find an event to join now, compare upcoming starts and find the starting waypoint in [Blish HUD](https://blishhud.com/).
+**What’s happening in Tyria?** Find an event to join now, compare upcoming starts and locate the starting waypoint in [Blish HUD](https://blishhud.com/).
 
 ![Quoxdoo's Next Adventure open in Guild Wars 2 with The Shatterer selected](Listing/in-game.png)
 
 *Rendered preview over a gameplay screenshot. Times and progress are examples.*
 
-[Build and install](#build-and-install) · [Release notes](Listing/ReleaseNotes.md)
+[Blish HUD listing](https://blishhud.com/modules/?module=fguth.adventureguide) · [Build and install](#build-and-install) · [Release notes](Listing/ReleaseNotes.md)
 
 ## Pick your next adventure
 
@@ -20,6 +20,8 @@ Press **Ctrl+Shift+A** or click the compass. Use the mouse wheel or arrows to br
 - [All](Listing/adventures.png) shows ongoing world bosses and meta-events first, followed by upcoming events. **World Bosses** and **Events** cover [15 world bosses](BOSSES.md) and [74 event routes](METAS.md) across expansions, Living World, public instances and Convergences.
 - **Daily** shows [public achievements](DAILY.md#public-achievements) and Vault progress on the cards. Look beside the map name for the shared reset countdown. Hover over the map name for the full objective or the tab for Vault status.
 - Browse [six festivals](FESTIVALS.md), jumping puzzles, [races](Listing/races.png), mastery insights and a skyscale route at your own pace.
+
+![Rendered preview of the Races tab moving from Lakeside Loop through Ghostfire Run to Infernal Leap.](Listing/carousel.gif)
 
 ## Find the starting waypoint
 
@@ -62,10 +64,14 @@ See [data sources and artwork](SOURCES.md) for API requests, waypoint coordinate
 
 ## Build and install
 
+Once the public release is available, open **Module Repo** in Blish HUD, install **Quoxdoo's Next Adventure** and enable it under **Manage Modules**. Click the compass to start.
+
+### Build from source
+
 On Windows, use Blish HUD 1.3.0 or later and the .NET 10 SDK. Run these commands from the repository root.
 
 ```powershell
-dotnet build .\AdventureGuide.csproj -c Release
+dotnet build .\AdventureGuide.sln -c Release
 dotnet run --project .\Checks -c Release
 ```
 

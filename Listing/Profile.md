@@ -1,31 +1,37 @@
-**What’s happening in Tyria?** Find an event to join now or plan your next stop.
+### What’s happening in Tyria?
 
-![Quoxdoo's Next Adventure open in Guild Wars 2 with The Shatterer selected](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/in-game.png)
+The Shatterer is already fighting in Blazeridge Steppes. Drakkar starts in four minutes. **Quoxdoo's Next Adventure** shows you how long each fight takes and where to join.
 
-*Rendered preview over a gameplay screenshot with sample times.*
+![The Shatterer in Blazeridge Steppes, with Drakkar and Great Jungle Wurm coming up.](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/in-game.png)
 
-Press **Ctrl+Shift+A** or click the compass. **All** shows ongoing world bosses and meta-events first, followed by countdowns to upcoming events. Choose a tab and use the arrows or mouse wheel to explore **126 illustrated adventures**, from world bosses and meta-events to festivals and roller beetle races.
+### Pick an adventure
 
-## Battle The Shatterer
+Press **Ctrl+Shift+A** or click the compass. **All** puts ongoing world bosses and meta-events first. **Happening Now** lasts for the estimated duration of each encounter. Hover over the map name for the estimated end time. Your map may be ahead or behind.
 
-Open [World Bosses](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/bosses.png) and select the dragon. At the scheduled start, the countdown changes to **Happening Now** for about 15 minutes. Hover over the map name to see the estimated end time. Timing can vary by map instance.
+Browse **126 illustrated adventures** with the mouse wheel or arrows. Pick a cover to see the route, from jumping puzzles and festivals to roller beetle races.
 
-Choose **Show on Map** and follow the gold arrow to Lowland Burns. Click the waypoint in GW2 to travel, or its name in the guide to copy the chat link.
+![Browsing Lakeside Loop, Ghostfire Run and Infernal Leap in the Races tab.](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/carousel.gif)
 
-## Finish today's objectives
+### Find your way
 
-**Daily** shows public achievements and a shared countdown to the 00:00 UTC reset. With **Account** and **Progression**, unfinished Wizard's Vault objectives appear first. Each card shows your progress. Select one to see the Astral Acclaim reward.
+Choose **Show on Map** to open the world map and pan to the starting waypoint. Follow the gold arrow and click the waypoint in GW2 to travel. Click its name in the guide to copy the chat link.
 
-![Daily cards with sample Wizard's Vault progress and directions to Seitung Province](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/daily.png)
+Click, drag or scroll to take over the map. For just the marker, turn off **Center Map on Waypoint**. If you changed your map shortcut, set **World Map Key** to match.
 
-*Daily preview with sample progress and reset times.*
+### Finish today’s objectives
 
-The guide checks about once a minute while open. Completed objectives disappear when ArenaNet reports them. Claim rewards in GW2.
+Open **Daily** to see public achievements and the countdown to reset. With **Account** and **Progression**, your unfinished Wizard's Vault objectives appear first. Select one to see your progress and the Astral Acclaim reward.
 
-## Map and account settings
+![Daily cards with sample Wizard's Vault progress and directions to Seitung Province.](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/daily.png)
 
-The map pans and zooms automatically. Click, drag or scroll to take over. Disable **Center Map on Waypoint** for the marker alone. Match **World Map Key** to your binding or clear it to open the map manually.
+Completed objectives disappear when the GW2 API updates. Claim rewards in the Wizard's Vault.
 
-Timers, waypoints and public dailies work without an API key. **Account** checks expansions, **Unlocks** checks mounts and **Progression** adds achievement tips. Account details stay in memory.
+### First-time setup
 
-[Setup guide](https://github.com/fguth/next-adventure) · [Schedules and sources](https://github.com/fguth/next-adventure/blob/main/SOURCES.md) · [Report an issue](https://github.com/fguth/next-adventure/issues)
+1. In Blish HUD, install **Quoxdoo's Next Adventure** from **Module Repo** and enable it under **Manage Modules**.
+2. Click the compass to begin. Timers, waypoints and public dailies work without an API key.
+3. Optionally grant **Account** for expansion access, **Unlocks** for mounts and **Progression** for achievement tips.
+
+*Rendered previews use sample times and progress. The first shows the guide over a gameplay screenshot.*
+
+[Setup guide](https://github.com/fguth/next-adventure) · [Schedules and sources](https://github.com/fguth/next-adventure/blob/main/SOURCES.md)

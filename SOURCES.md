@@ -1,6 +1,6 @@
 # Quoxdoo's Next Adventure data notes
 
-Version **1.3.9** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes public daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
+Version **1.3.10** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes public daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
 
 | Data | Source and behavior |
 | --- | --- |
