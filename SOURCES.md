@@ -1,6 +1,6 @@
 # Quoxdoo's Next Adventure data notes
 
-Version **1.3.10** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes public daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
+Version **1.3.11** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes public daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
 
 | Data | Source and behavior |
 | --- | --- |
@@ -15,7 +15,7 @@ Version **1.3.10** bundles 126 activities, their directions and starting waypoin
 
 ## Cover art
 
-The 142 [cover JPEGs](ref/covers) are AI-generated illustrations inspired by the [Story Journal](https://wiki.guildwars2.com/wiki/Story_Journal). Each bundled activity has a cover named for its ID. Daily cards use 16 additional illustrations or reuse a relevant activity cover. Follow the directions and waypoint for navigation.
+The 142 [cover JPEGs](ref/covers) are AI-generated illustrations inspired by the [Story Journal](https://wiki.guildwars2.com/wiki/Story_Journal). In 1.3.11, 14 illustrations were repainted with armored adventurers, racing mounts and festival scenes. Each bundled activity has a cover named for its ID. Daily cards use 16 additional illustrations or reuse a relevant activity cover. Follow the directions and waypoint for navigation.
 
 The carousel uses each 512 × 768 portrait at its original aspect ratio. Keep the main subject large, with faces, highlights and crisp edges above or below the lettering. Allow about a quarter of the height for a quieter opening around the title. A soft ridge, a bend in a river or a branch at the edge can connect the scene across this space. Check the artwork with a two-line title and a countdown. The module draws the caption over a single soft shadow.
 

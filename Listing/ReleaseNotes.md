@@ -1,4 +1,6 @@
-**Quoxdoo's Next Adventure** helps you decide where to go next in Tyria.
+**Quoxdoo's Next Adventure** has 14 new cover illustrations. Face the fiery dragon over Hoelbrak, race a roller beetle along the lakeshore, or climb toward the Wizard's Tower.
+
+## Using the guide
 
 - Press **Ctrl+Shift+A** or click the compass to browse 126 illustrated adventures, from world bosses and meta-events to festivals, races and jumping puzzles.
 - See **Happening Now** for the estimated duration of an encounter, with countdowns for upcoming events.
