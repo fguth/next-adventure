@@ -1,6 +1,6 @@
-## Quoxdoo's Next Adventure 1.3.4
+## Quoxdoo's Next Adventure 1.3.5
 
-- The remaining 133 covers have been repainted to match the first nine. Every activity and daily theme now has a portrait illustration with a quieter center.
-- A softer shadow sits behind each line of text, leaving more of the painting visible.
+- All 142 covers have new artwork. Dragons, riders and landscapes now fill the frame, including the space behind each title.
+- A single soft shadow sits behind the caption. Two-line titles get the same shading as short titles, with a lighter edge around each letter.
 
 Your shortcuts, API permissions and map settings stay the same.

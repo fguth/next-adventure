@@ -1,6 +1,6 @@
 # Quoxdoo's Next Adventure data notes
 
-Version **1.3.4** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes public daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
+Version **1.3.5** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes public daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
 
 | Data | Source and behavior |
 | --- | --- |
@@ -17,7 +17,7 @@ Version **1.3.4** bundles 126 activities, their directions and starting waypoint
 
 The 142 [cover JPEGs](ref/covers) are AI-generated illustrations inspired by the [Story Journal](https://wiki.guildwars2.com/wiki/Story_Journal). Each bundled activity has a cover named for its ID. Daily cards use 16 additional illustrations or reuse a relevant activity cover. Follow the directions and waypoint for navigation.
 
-The carousel displays each 512 × 768 portrait in full. For new covers, keep the center quiet for the activity type, up to two title lines and a countdown. Place the most distinctive shapes near the top or bottom. The module adds text and a soft shadow when it draws the card.
+The carousel displays each 512 × 768 portrait in full. Let the subject and scenery extend through the middle of the painting. Use broad shapes behind the lettering, with the strongest highlights and faces just outside the title area. The module draws the text over one soft shadow that follows the height of the caption.
 
 The text shadow, card edges, panel background, clock, arrows, location pin, copy icon and waypoint button share [one texture](ref/card.png).
 

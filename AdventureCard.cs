@@ -202,36 +202,34 @@ namespace AdventureGuide
                 batch.Draw(_atlas, origin, new Rectangle(0, 0, CanvasWidth, CanvasHeight), Color.White * opacity,
                     0, Vector2.Zero, zoom, SpriteEffects.None, 0);
 
-            void SoftShadow(float width, float center, float height)
+            float secondY = _firstY + LineAdvance * _titleScale;
+            if (_atlas != null)
             {
-                if (_atlas == null) return;
-                float span = Math.Min(CanvasWidth, width + 88);
-                var point = origin + new Vector2((CanvasWidth - span) / 2, center + 2 - height / 2) * zoom;
+                // One soft fade follows the whole caption. Wrapped titles and
+                // countdown digits never stack or resize individual shadows.
+                const float feather = 106;
+                float lastLine = _line2 == null ? _firstY : secondY;
+                float bottom = _value == null ? lastLine + 8 : _valueY;
+                float height = bottom - _categoryY + 2 * feather;
+                var point = origin + new Vector2(0, _categoryY - feather + 2) * zoom;
                 batch.Draw(_atlas, point, Shadow, Color.White * opacity, 0, Vector2.Zero,
-                    new Vector2(span / Shadow.Width, height / Shadow.Height) * zoom, SpriteEffects.None, 0);
+                    new Vector2((float)CanvasWidth / Shadow.Width, height / Shadow.Height) * zoom, SpriteEffects.None, 0);
             }
 
             void Text(string text, BitmapFont face, float x, float y, Color color, float factor = 1)
             {
                 var point = origin + new Vector2(x, y - face.MeasureString(text).Height * factor / 2) * zoom;
                 float size = factor * zoom;
-                // A small contact shadow keeps the strokes readable against snow
-                // and sky. The larger, softer shadow only spans the line of text.
+                // Keep a fine edge on the letters over bright details.
                 void Shade(float dx, float dy, float alpha) =>
                     batch.DrawString(face, text, point + new Vector2(dx, dy) * zoom, Ink * (opacity * alpha),
                         0, Vector2.Zero, size, SpriteEffects.None, 0);
-                Shade(0, 2, .85f);
-                Shade(-1.2f, 0, .4f);
-                Shade(1.2f, 0, .4f);
-                Shade(0, -1.2f, .32f);
+                Shade(0, 1.75f, .76f);
+                Shade(-1.1f, 0, .38f);
+                Shade(1.1f, 0, .38f);
+                Shade(0, -1, .30f);
                 batch.DrawString(face, text, point, color * opacity, 0, Vector2.Zero, size, SpriteEffects.None, 0);
             }
-
-            float secondY = _firstY + LineAdvance * _titleScale;
-            SoftShadow(_categoryWidth, _categoryY, 96);
-            SoftShadow(_firstWidth, _firstY, 116);
-            if (_line2 != null) SoftShadow(_secondWidth, secondY, 116);
-            if (_value != null) SoftShadow(_valueWidth, _valueY, 96);
 
             Text(_category, _body, (CanvasWidth - _categoryWidth) / 2, _categoryY, Lettering);
             Text(_line1, _titleFace, (CanvasWidth - _firstWidth) / 2, _firstY, Lettering, _titleScale);
