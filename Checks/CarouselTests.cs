@@ -7,6 +7,10 @@ namespace AdventureGuide
     {
         internal static void Run()
         {
+            Require(AdventureMotion.Rail == 788 && AdventureMotion.Width * 3 == AdventureMotion.Height * 2 &&
+                AdventureMotion.FocusWidth * 3 == AdventureMotion.FocusHeight * 2 &&
+                AdventureMotion.FocusWidth > AdventureMotion.Width,
+                "Keep the original rail width and both portrait aspect ratios");
             var cards = new AdventureCarousel();
             for (int count = 0; count <= AdventureCatalog.All.Length; count++)
             {

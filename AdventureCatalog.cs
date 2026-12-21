@@ -17,7 +17,8 @@ namespace AdventureGuide
         public readonly string More;
         public readonly string Progress, Detail;
         // Center the portrait crop on the subject within each wide illustration.
-        public int FocusPercent => Id switch
+        public int FocusPercent { get; }
+        private static int FocusFor(string cover) => cover switch
         {
             "provernic" => 35,
             "bounties" => 40,
@@ -45,6 +46,7 @@ namespace AdventureGuide
         {
             Id = id;
             Cover = $"covers/{cover ?? id}.jpg";
+            FocusPercent = FocusFor(cover ?? id);
             Group = group;
             More = more;
             Progress = progress;

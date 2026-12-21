@@ -1,6 +1,6 @@
 # Quoxdoo's Next Adventure data notes
 
-Version **1.2.0** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes public daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
+Version **1.3.0** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes public daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
 
 | Data | Source and behavior |
 | --- | --- |
@@ -19,7 +19,7 @@ The 142 [cover JPEGs](ref/covers) are AI-generated illustrations inspired by the
 
 The carousel displays a 2:3 portrait crop of each JPEG. Adjust `FocusPercent` in [AdventureCatalog.cs](AdventureCatalog.cs) to position a subject horizontally. The default is 50 percent.
 
-The cover shading, arrows and waypoint button share [one texture](ref/card.png).
+The cover shading, activity symbols, compass, arrows and waypoint button share [one texture](ref/card.png).
 
 ## Identifiers
 

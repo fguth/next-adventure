@@ -68,8 +68,8 @@ namespace AdventureGuide
     // constant while the outgoing and incoming covers trade focus.
     internal sealed class AdventureMotion
     {
-        internal const int Width = 240, Height = 360, FocusWidth = 280, FocusHeight = 420;
-        internal const int Gap = 14;
+        internal const int Width = 234, Height = 351, FocusWidth = 288, FocusHeight = 432;
+        internal const int Gap = 16;
         internal const int Rail = (Width + Gap) * (AdventureCarousel.Capacity - 1) + FocusWidth;
         // When focus is outside the viewport during a wheel burst, a
         // sliver can appear on both sides of three full-size covers.

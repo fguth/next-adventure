@@ -8,17 +8,20 @@ using Blish_HUD.Modules.Managers;
 using Blish_HUD.Settings;
 using FieldUi;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Quoxdoo.UI;
 
 namespace AdventureGuide
 {
     internal sealed class AdventureWindow : FieldWindow
     {
-        private const int Side = 40, RailTop = 40;
+        private const int Side = 40, RailTop = 52;
         private const int Rail = AdventureMotion.Rail;
-        private const int Footer = RailTop + AdventureMotion.FocusHeight + 12;
-        private const int Actions = Footer + 116;
+        private const int Footer = RailTop + AdventureMotion.FocusHeight + 16;
+        private const int Actions = Footer + 120;
+        private const int ActionHeight = 41;
         private readonly AdventureArt _art;
+        private readonly Texture2D _ink;
         private readonly AdventureAccount _account;
         private readonly AdventureLive _live = new AdventureLive();
         private readonly AdventureCarousel _carousel = new AdventureCarousel();
@@ -33,7 +36,7 @@ namespace AdventureGuide
         private float _copyScale;
         private readonly AdventureLocation _place;
         private readonly Label _empty, _feedback;
-        private readonly Label[] _numbers = new Label[3], _steps = new Label[3];
+        private readonly Label[] _steps = new Label[3];
         private bool _animate;
         private int _preload;
         private int _revision;
@@ -42,20 +45,22 @@ namespace AdventureGuide
         internal AdventureWindow(string name, ContentsManager content, SettingEntry<KeyBinding> toggle,
             AdventureAccount account, SettingEntry<KeyBinding> mapKey, SettingEntry<bool> centerMap)
             : base(name, "fguth.adventureguide", content, toggle,
-                new Point(Rail + 2 * Side + 74, Actions + 39 + 141))
+                new Point(Rail + 2 * Side + 74, 768))
         {
+            // Reclaim the empty gap under Blish's title bar, retaining the same outer frame.
+            ContentRegion = new Rectangle(ContentRegion.X, 64, Rail + 2 * Side, Height - 64 - 41);
             _art = new AdventureArt(content);
             _account = account;
             _locator = new WaypointLocator(mapKey, _art, centerMap);
-            var atlas = _art.Get("card.png");
-            int[] widths = { 36, 66, 64, 54, 78, 69, 59, 72, 68 };
-            int x = Side;
+            _ink = _art.Get("card.png");
+            int[] widths = { 40, 68, 68, 54, 80, 72, 59, 76, 70 };
+            int x = Side - 6;
             _types = new AdventureLink[widths.Length];
             for (int i = 0; i < widths.Length; i++)
             {
                 var type = (AdventureType)i;
-                _types[i] = new AdventureLink(this, new Rectangle(x, 0, widths[i], 29),
-                    type.ToString(), () => SelectType(type));
+                _types[i] = new AdventureLink(this, new Rectangle(x, 0, widths[i], 34),
+                    type.ToString(), () => SelectType(type), _ink) { IsTab = true };
                 x += widths[i];
             }
             Search.Width = 172;
@@ -68,31 +73,50 @@ namespace AdventureGuide
             };
             _strip.MouseLeft += (s, e) => _carousel.ResetWheel();
             _back = new AdventureLink(this, new Rectangle(0, RailTop, Side, AdventureMotion.FocusHeight),
-                "<", () => Step(-1), atlas, new Rectangle(0, 552, 60, 80));
+                "<", () => Step(-1), _ink, new Rectangle(0, 552, 60, 80));
             _forward = new AdventureLink(this, new Rectangle(Side + Rail, RailTop, Side, AdventureMotion.FocusHeight),
-                ">", () => Step(1), atlas, new Rectangle(60, 552, 60, 80));
+                ">", () => Step(1), _ink, new Rectangle(60, 552, 60, 80));
             _empty = Line(Side, RailTop, Rail, AdventureMotion.FocusHeight, Muted, 18);
             _empty.HorizontalAlignment = HorizontalAlignment.Center;
 
-            _place = new AdventureLocation { Parent = this, Location = new Point(Side, Footer), Size = new Point(Rail, 27) };
+            _place = new AdventureLocation(_ink) { Parent = this, Location = new Point(Side, Footer), Size = new Point(Rail, 34) };
             for (int i = 0; i < _steps.Length; i++)
             {
-                int y = Footer + 28 + 23 * i;
-                _numbers[i] = Line(Side, y, 21, 23, Gold, 14);
-                _numbers[i].Text = $"{i + 1}.";
-                _steps[i] = Line(Side + 22, y, Rail - 22, 23, Muted, 16);
+                int y = Footer + 37 + 24 * i;
+                _steps[i] = Line(Side + 24, y, Rail - 152, 24, new Color(218, 226, 223), 17);
             }
-            _waypoint = new AdventureLink(this, new Rectangle(Side, Actions, 184, 36),
-                "Show on map", OpenWaypoint, atlas);
+            _waypoint = new AdventureLink(this, new Rectangle(Side, Actions, 202, ActionHeight),
+                "Show on map", OpenWaypoint, _ink);
             _waypoint.BasicTooltipText = "Find the starting waypoint on the world map.";
-            _copy = new AdventureLink(this, new Rectangle(Side + 196, Actions, 1, 36), "", () =>
+            _copy = new AdventureLink(this, new Rectangle(Side + 220, Actions, 1, ActionHeight), "", () =>
             {
                 if (!CanCopy || !_details.Ready) return;
                 _copiedLink = Selected.Waypoint;
                 CopyWaypoint();
-            }) { IsTextLink = true, BasicTooltipText = "Click to copy this waypoint link for GW2 chat." };
+            }, _ink) { IsTextLink = true, BasicTooltipText = "Click to copy this waypoint link for GW2 chat." };
             _feedback = Line(_copy.Left, _copy.Top, 1, _copy.Height, Muted);
         }
+
+        public override void PaintBeforeChildren(SpriteBatch batch, Rectangle bounds)
+        {
+            base.PaintBeforeChildren(batch, bounds);
+            if (_ink == null) return;
+            batch.DrawOnCtrl(this, _ink, new Rectangle(0, 40, Width, Height - 40),
+                new Rectangle(384, 0, 640, 552), Color.White);
+            batch.DrawOnCtrl(this, _ink, new Rectangle(ContentRegion.X, ContentRegion.Y + Footer - 17,
+                ContentRegion.Width, 201), new Rectangle(0, 776, 1024, 240), Color.White * .74f);
+            if (!_steps[1].Visible) return;
+            float ui = GameService.Graphics.UIScaleMultiplier;
+            var font = PixelText.Font(16, ui, true);
+            for (int i = 0; i < _steps.Length && _steps[i].Visible; i++)
+            {
+                var rect = new Rectangle(ContentRegion.X + Side, ContentRegion.Y + _steps[i].Top, 22, 24);
+                PixelText.Draw(batch, this, StepNumbers[i], font, PixelText.Rect(this, rect, ui),
+                    AdventureArt.Brass * _steps[i].Opacity, batchScale: ui);
+            }
+        }
+
+        private static readonly string[] StepNumbers = { "1.", "2.", "3." };
 
         private void OpenWaypoint()
         {
@@ -106,7 +130,7 @@ namespace AdventureGuide
         {
             _copyScale = GameService.Graphics.UIScaleMultiplier;
             var size = PixelText.Font(16, _copyScale).MeasureString(_copy.Caption);
-            _copy.Width = (int)Math.Ceiling(size.Width / _copyScale) + 8;
+            _copy.Width = (int)Math.Ceiling(size.Width / _copyScale) + 26;
             _feedback.Left = _copy.Right + 8;
             _feedback.Width = Side + Rail - _feedback.Left;
         }
@@ -179,7 +203,7 @@ namespace AdventureGuide
             float opacity = _details.Opacity;
             _place.Opacity = _copy.Opacity = _feedback.Opacity = opacity;
             for (int i = 0; i < _steps.Length; i++)
-                _steps[i].Opacity = _numbers[i].Opacity = opacity;
+                _steps[i].Opacity = opacity;
             // Leave the fixed action in place while its destination changes.
             _waypoint.Opacity = .72f + .28f * opacity;
             _waypoint.Destination = _copy.Destination = _details.Ready ? _details.Displayed : null;
@@ -202,7 +226,8 @@ namespace AdventureGuide
             var steps = Selected?.Hint.Split('\n') ?? Array.Empty<string>();
             for (int i = 0; i < _steps.Length; i++)
             {
-                _steps[i].Visible = _numbers[i].Visible = i < steps.Length;
+                _steps[i].Visible = i < steps.Length;
+                _steps[i].Left = Side + (steps.Length > 1 ? 24 : 0);
                 _steps[i].Text = i < steps.Length ? steps[i] : "";
             }
         }

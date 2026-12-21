@@ -30,6 +30,9 @@ namespace AdventureGuide
                 remaining.Detail.Contains("10 Astral Acclaim") && remaining.Group == "Wizard's Vault" &&
                 remaining.Map == "Lowland Shore" && AdventureWaypoints.For(remaining)?.Id == 3758,
                 "individual targets, claims and progress are independent of the Vault chest");
+            Require(remaining.FocusPercent == AdventureCatalog.ById["ruminant"].FocusPercent &&
+                VaultGuide.Card(888, "Defeat 10 Enemies in Cantha", "PvE", 2, 10, 10).FocusPercent == 70,
+                "reused artwork must keep the subject inside the portrait crop");
             var completed = WizardVault.Read(Objectives.Replace("current\":6", "current\":10"), day);
             Require(completed.Remaining.Length == 0 && completed.Status.Contains("All dailies complete"),
                 "all complete before reward claim");

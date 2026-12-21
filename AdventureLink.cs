@@ -13,6 +13,7 @@ namespace AdventureGuide
     {
         internal string Caption { get; set; }
         internal bool Highlighted { get; set; }
+        internal bool IsTab { get; set; }
         internal bool IsTextLink { get; set; }
         internal string Destination { get; set; }
         private string _pressedDestination;
@@ -50,7 +51,7 @@ namespace AdventureGuide
         {
             float scale = GameService.Graphics.UIScaleMultiplier;
             var ivory = new Color(255, 249, 232);
-            var idle = Highlighted ? FieldWindow.Gold : new Color(223, 224, 211);
+            var idle = Highlighted ? FieldWindow.Gold : IsTab ? new Color(194, 204, 202) : new Color(223, 224, 211);
             var color = !Enabled ? FieldWindow.Muted * .3f :
                 Color.Lerp(idle, _icon == Rectangle.Empty ? Color.White : FieldWindow.Gold, _hover);
             if (_atlas != null && _icon != Rectangle.Empty)
@@ -62,29 +63,42 @@ namespace AdventureGuide
             else
             {
                 var area = PixelText.Bounds(this, scale);
-                if (_atlas != null)
+                bool action = !IsTab && !IsTextLink;
+                if (IsTab)
+                {
+                    if (_atlas != null && (Highlighted || _hover > 0))
+                        batch.DrawOnCtrl(this, _atlas, area, new Rectangle(392, 620, 200, 82),
+                            Color.White * (Highlighted ? 1f : .34f * _hover));
+                    area = PixelText.Rect(this, new Rectangle(0, 0, Width, Height - 2), scale);
+                }
+                if (action && _atlas != null)
                 {
                     var tint = !Enabled ? Color.White * .5f : Color.Lerp(new Color(217, 225, 223), Color.White, _hover);
                     batch.DrawOnCtrl(this, _atlas, area, new Rectangle(0, 632, 368, 72), tint);
-                    area = PixelText.Rect(this, new Rectangle(36, 0, Width - 46, Height), scale);
+                    area = PixelText.Rect(this, new Rectangle(40, 0, Width - 52, Height), scale);
                     if (Enabled) color = Color.Lerp(ivory, FieldWindow.Gold, _hover);
                 }
-                var font = PixelText.Fit(Caption, PixelText.Font(16, scale), area.Width - 4);
+                var font = PixelText.Fit(Caption, PixelText.Font(action ? 18 : 16, scale, action || Highlighted),
+                    area.Width - (IsTextLink ? (int)(22 * scale) : 4));
                 if (IsTextLink)
                 {
-                    if (Enabled) color = Color.Lerp(new Color(152, 233, 220), ivory, _hover);
+                    if (Enabled) color = Color.Lerp(AdventureArt.Aqua, ivory, _hover);
                     var size = font.MeasureString(Caption);
-                    int y = Math.Min(area.Bottom - 1, area.Y + (area.Height + (int)size.Height) / 2);
-                    batch.DrawOnCtrl(this, ContentService.Textures.Pixel,
-                        new Rectangle(area.X, y, (int)size.Width, 1), color * (.65f + .35f * _hover));
+                    int iconSize = (int)Math.Round(14 * scale);
+                    if (_atlas != null)
+                        batch.DrawOnCtrl(this, _atlas, new Rectangle(area.X + (int)(size.Width + 7 * scale),
+                            area.Y + (area.Height - iconSize) / 2, iconSize, iconSize), AdventureArt.Copy, color);
+                    if (_hover > 0)
+                    {
+                        int y = Math.Min(area.Bottom - 1, area.Y + (area.Height + (int)size.Height) / 2);
+                        batch.DrawOnCtrl(this, ContentService.Textures.Pixel,
+                            new Rectangle(area.X, y, (int)size.Width, 1), color * _hover);
+                    }
                 }
                 PixelText.Draw(batch, this, Caption, font, area, color,
                     IsTextLink ? HorizontalAlignment.Left : HorizontalAlignment.Center);
             }
 
-            if (Highlighted)
-                batch.DrawOnCtrl(this, ContentService.Textures.Pixel,
-                    PixelText.Rect(this, new Rectangle(7, Height - 2, Width - 14, 2), scale), FieldWindow.Gold);
         }
     }
 }

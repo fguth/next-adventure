@@ -1,8 +1,7 @@
-## Quoxdoo's Next Adventure 1.2.0
+## Quoxdoo's Next Adventure 1.3.0
 
-- **Daily** now puts your unfinished Wizard's Vault objectives first. Select a card to see progress and Astral Acclaim. Hover over the tab to check the current status.
-- Completed objectives disappear once ArenaNet reports completion, even before you claim the reward. Claim rewards in GW2.
-- The guide refreshes personal objectives about every minute while open. Public dailies remain available after you finish your Vault objectives.
-- Fixed a scrolling issue near the end of long rows of adventures.
+- The selected cover is larger and brighter. Activity icons, bolder titles and a steady countdown make the next start easier to spot.
+- Wizard's Vault cards show progress separately from the activity type. Daily cards keep the original artwork's focal point.
+- The map name and duration sit above the steps. Choose **Show on map** to locate the waypoint or click its name to copy the chat link.
 
-Vault dailies use the existing optional **Account** and **Progression** permissions in Blish HUD. Public dailies still work without an API key.
+The window keeps its original size. Your shortcuts, API permissions and map settings stay the same.

@@ -132,7 +132,7 @@ namespace AdventureGuide
 
             using var request = new HttpRequestMessage(HttpMethod.Get, "https://api.guildwars2.com" + VaultPath + "?lang=en");
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", access.Subtoken);
-            request.Headers.UserAgent.ParseAdd("NextAdventure/1.2 (+https://github.com/fguth/next-adventure)");
+            request.Headers.UserAgent.ParseAdd("NextAdventure/1.3 (+https://github.com/fguth/next-adventure)");
             using var response = await _vaultClient.SendAsync(request, cancel).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {

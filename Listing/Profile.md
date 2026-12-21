@@ -1,31 +1,31 @@
-Have time for a lap around Lakeside Loop before The Shatterer arrives? Check the countdown on the cover and the estimated play time beside the map name.
+**What starts next in Tyria?** Compare countdowns, check play time and find your starting waypoint.
 
-![Quoxdoo's Next Adventure open in Guild Wars 2](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/in-game.png)
+![Quoxdoo's Next Adventure open in Guild Wars 2 with The Shatterer selected](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/in-game.png)
 
-*Window preview rendered over a gameplay screenshot with sample times.* [Bosses close-up](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/bosses.png) · [Daily preview](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/daily.png)
+*Rendered preview over a gameplay screenshot with sample times.*
 
-## Pick an adventure
+Press **Ctrl+Shift+A** or click the compass. **All** puts upcoming starts first. Use the arrows, mouse wheel or search to explore **126 illustrated adventures**, from world bosses and expansion metas to seasonal festivals and beetle races.
 
-Click the compass or press **Ctrl+Shift+A**. Search **126 illustrated adventures** by map, activity or goal. Scroll through the covers, use the side arrows or click a card for directions.
+## Catch The Shatterer
 
-- **Bosses** and **Events** cover 15 world bosses, map events, public instances and Convergences.
-- **Daily** puts unfinished Wizard's Vault objectives first when connected, followed by rotating public achievements. **Resets in** counts down to 00:00 UTC.
-- **Festivals** offers six seasonal guides year-round. When a festival is confirmed, its guide appears in **All** and its dailies appear under **Daily** and **Festivals**.
-- **Puzzles** and **Races** take you to jumping puzzles, roller beetle tracks and griffon courses.
-- **Mastery** and **Explore** offer mastery insights, vistas, caves and a route toward your skyscale.
+Open [Bosses](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/bosses.png) and select the dragon. The cover counts down to the fight. Plan on about 15 minutes for the encounter.
 
-**All** puts the next starts first. The 68 schedules refresh from the GW2 Wiki and include built-in times for offline play. **Scheduled now** marks the start minute. For **Map dependent** events, check progress in your instance.
+Choose **Show on map** and follow the gold arrow to Lowland Burns. Click the waypoint in GW2 to travel, or its name in the guide to copy the chat link.
 
-## Find your starting point
+## Finish today's objectives
 
-Choose **Show on map** to open the world map. A gold arrow points to your waypoint. You choose whether to travel. For a chat link, click the **waypoint name** beside the button. Daily cards offer a suggested starting point when one is known.
+**Daily** shows public achievements until the 00:00 UTC reset. With **Account** and **Progression**, unfinished Wizard's Vault objectives appear first with progress and Astral Acclaim.
 
-By default the module pans and zooms the map for you. Click, drag or scroll to take over. Turn off **Center waypoint on Show on map** to use the marker alone. If you changed your map key in GW2, match **GW2 world map shortcut** in Module Settings. Clear the shortcut to open the map yourself.
+![Daily cards with sample Wizard's Vault progress and directions to Seitung Province](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/daily.png)
 
-## Optional account information
+*Daily preview with sample progress and reset times.*
 
-Public dailies, timers and waypoints work without an API key. **Account** matches your expansions. Add **Unlocks** to check mounts and **Progression** to tailor achievement suggestions and collection tips.
+The guide checks about once a minute while open. Completed objectives disappear when ArenaNet reports them. Claim rewards in GW2.
 
-With **Account** and **Progression**, select a Wizard's Vault card to see your progress and the Astral Acclaim reward. The guide checks for updates about every minute while open. A card disappears once ArenaNet reports the objective complete. Claim your rewards in GW2.
+## Map and account settings
 
-[Source and setup guide](https://github.com/fguth/next-adventure) · [Report an issue](https://github.com/fguth/next-adventure/issues)
+The map pans and zooms automatically. Click, drag or scroll to take over. Disable **Center waypoint on Show on map** for the marker alone. Match **GW2 world map shortcut** to your binding or clear it to open the map manually.
+
+Timers, waypoints and public dailies work without an API key. **Account** checks expansions, **Unlocks** checks mounts and **Progression** adds achievement tips. Account details stay in memory.
+
+[Setup guide](https://github.com/fguth/next-adventure) · [Schedules and sources](https://github.com/fguth/next-adventure/blob/main/SOURCES.md) · [Report an issue](https://github.com/fguth/next-adventure/issues)

@@ -20,7 +20,7 @@ namespace AdventureGuide
                 Timeout = TimeSpan.FromSeconds(12),
                 MaxResponseContentBufferSize = 1024 * 1024
             };
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("NextAdventure/1.2 (+https://github.com/fguth/next-adventure)");
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("NextAdventure/1.3 (+https://github.com/fguth/next-adventure)");
         }
 
         private async Task<string> Read(string url, CancellationToken token, DateTime? day = null)
