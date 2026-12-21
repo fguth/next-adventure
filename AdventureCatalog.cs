@@ -16,26 +16,6 @@ namespace AdventureGuide
         public readonly string Group;
         public readonly string More;
         public readonly string Progress, Detail;
-        // Center the portrait crop on the subject within each wide illustration.
-        public int FocusPercent { get; }
-        private static int FocusFor(string cover) => cover switch
-        {
-            "provernic" => 35,
-            "bounties" => 40,
-            "ruminant" => 45,
-            "bloody-bill" => 55,
-            "aetherblades" or "svanir_shaman_chief" => 60,
-            "admiral_taidha_covington" or "chaos" or "clarent" or "demongrub" or
-                "fire_elemental" or "great_jungle_wurm" or "inquest_golem_mark_ii" or "megadestroyer" or
-                "modniir_ulgoth" or "ourobon" or "palace" or "skyscale" or
-                "urmaug" or "wall-breach" => 65,
-            "copperhammer" or "ghostfire" or "griffon" or "infernal" or
-                "lakeside" or "shadow_behemoth" or "tengu" or "the_shatterer" or
-                "weyandt" => 70,
-            "behem" or "chak" or "claw_of_jormag" or "shattercleft" or
-                "tarir" or "tequatl_the_sunless" => 75,
-            _ => 50
-        };
         public string Duration => Minutes > 0 ? $"~{Minutes} min" : "Time varies";
         public string UnscheduledStart => Category == AdventureCatalog.Meta ? "Map dependent" : "Anytime";
 
@@ -46,7 +26,6 @@ namespace AdventureGuide
         {
             Id = id;
             Cover = $"covers/{cover ?? id}.jpg";
-            FocusPercent = FocusFor(cover ?? id);
             Group = group;
             More = more;
             Progress = progress;

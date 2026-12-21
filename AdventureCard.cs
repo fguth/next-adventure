@@ -71,7 +71,6 @@ namespace AdventureGuide
         private readonly AdventureArt _art;
         private readonly Texture2D _atlas;
         private Texture2D _cover;
-        private Rectangle _crop;
         private Entry _item;
         private string _category, _value, _line1, _line2;
         private BitmapFont _titleFace, _body;
@@ -107,15 +106,6 @@ namespace AdventureGuide
             _item = item;
             var activity = _art.Rotation.Get(item.Id);
             _cover = _art.Get(activity.Cover);
-            if (_cover != null)
-            {
-                // Keep the subject of each full-height portrait in frame.
-                int h = Math.Min(_cover.Height, _cover.Width * CanvasHeight / CanvasWidth);
-                int w = h * CanvasWidth / CanvasHeight;
-                int center = _cover.Width * activity.FocusPercent / 100;
-                int left = Math.Max(0, Math.Min(center - w / 2, _cover.Width - w));
-                _crop = new Rectangle(left, (_cover.Height - h) * 3 / 10, w, h);
-            }
             _body = PixelText.Font(20, 1);
             _digitWidth = _body.MeasureString("0").Width;
             _colonWidth = _body.MeasureString(":").Width;
@@ -204,8 +194,9 @@ namespace AdventureGuide
             else
             {
                 var tint = Color.Lerp(new Color(224, 224, 224), Color.White, light);
-                batch.Draw(_cover, origin, _crop, tint * opacity, 0, Vector2.Zero,
-                    new Vector2((float)CanvasWidth / _crop.Width, (float)CanvasHeight / _crop.Height) * zoom, SpriteEffects.None, 0);
+                // Every illustration shares the card's 2:3 aspect ratio.
+                batch.Draw(_cover, origin, null, tint * opacity, 0, Vector2.Zero,
+                    zoom * CanvasWidth / _cover.Width, SpriteEffects.None, 0);
             }
             if (_atlas != null)
                 batch.Draw(_atlas, origin, new Rectangle(0, 0, CanvasWidth, CanvasHeight), Color.White * opacity,
@@ -214,7 +205,7 @@ namespace AdventureGuide
             void SoftShadow(float width, float center, float height)
             {
                 if (_atlas == null) return;
-                float span = Math.Min(CanvasWidth, width + 94);
+                float span = Math.Min(CanvasWidth, width + 88);
                 var point = origin + new Vector2((CanvasWidth - span) / 2, center + 2 - height / 2) * zoom;
                 batch.Draw(_atlas, point, Shadow, Color.White * opacity, 0, Vector2.Zero,
                     new Vector2(span / Shadow.Width, height / Shadow.Height) * zoom, SpriteEffects.None, 0);
