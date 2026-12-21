@@ -7,6 +7,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Quoxdoo.UI;
 using MonoGame.Extended.BitmapFonts;
+using WIC = SharpDX.WIC;
 
 namespace AdventureGuide
 {
@@ -25,6 +26,7 @@ namespace AdventureGuide
         private readonly ContentsManager _content;
         internal AdventureRotation Rotation { get; set; } = AdventureRotation.Empty;
         private readonly Dictionary<string, Texture2D> _textures = new Dictionary<string, Texture2D>();
+        private byte[] _pixels;
 
         internal AdventureArt(ContentsManager content) => _content = content;
 
@@ -33,11 +35,8 @@ namespace AdventureGuide
             if (_textures.TryGetValue(path, out var texture)) return texture;
             if (path.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase))
             {
-                // The packaged JPEGs are opaque. Avoid a GPU readback and
-                // premultiplication of every pixel when entering a new page.
                 using var stream = _content.GetFileStream(path);
-                using var context = GameService.Graphics.LendGraphicsDeviceContext();
-                if (stream != null) texture = Texture2D.FromStream(context.GraphicsDevice, stream);
+                if (stream != null) texture = LoadPortrait(path, stream);
             }
             else texture = _content.GetTexture(path);
             if (texture == null || texture == ContentService.Textures.Error)
@@ -47,6 +46,34 @@ namespace AdventureGuide
             }
             _textures.Add(path, texture);
             return texture;
+        }
+
+        private Texture2D LoadPortrait(string path, System.IO.Stream stream)
+        {
+            // Decode straight into a reusable RGBA buffer. Only the outer
+            // strokes need premultiplication, and no GPU readback is needed.
+            using var factory = new WIC.ImagingFactory();
+            using var decoder = new WIC.BitmapDecoder(factory, stream, WIC.DecodeOptions.CacheOnDemand);
+            using var frame = decoder.GetFrame(0);
+            if (frame.Size.Width != CoverEdges.Width || frame.Size.Height != CoverEdges.Height) return null;
+            using var rgba = new WIC.FormatConverter(factory);
+            rgba.Initialize(frame, WIC.PixelFormat.Format32bppRGBA);
+            _pixels ??= new byte[CoverEdges.Stride * CoverEdges.Height];
+            rgba.CopyPixels(_pixels, CoverEdges.Stride);
+            CoverEdges.Apply(_pixels, path);
+
+            using var context = GameService.Graphics.LendGraphicsDeviceContext();
+            var portrait = new Texture2D(context.GraphicsDevice, CoverEdges.Width, CoverEdges.Height);
+            try
+            {
+                portrait.SetData(_pixels);
+                return portrait;
+            }
+            catch
+            {
+                portrait.Dispose();
+                throw;
+            }
         }
 
         public void Dispose()
@@ -198,10 +225,6 @@ namespace AdventureGuide
                 batch.Draw(_cover, origin, null, tint * opacity, 0, Vector2.Zero,
                     zoom * CanvasWidth / _cover.Width, SpriteEffects.None, 0);
             }
-            if (_atlas != null)
-                batch.Draw(_atlas, origin, new Rectangle(0, 0, CanvasWidth, CanvasHeight), Color.White * opacity,
-                    0, Vector2.Zero, zoom, SpriteEffects.None, 0);
-
             float secondY = _firstY + LineAdvance * _titleScale;
             if (_atlas != null)
             {

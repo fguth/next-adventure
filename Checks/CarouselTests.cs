@@ -5,8 +5,41 @@ namespace AdventureGuide
 {
     internal static class CarouselTests
     {
+        private static void CheckEdges()
+        {
+            const int w = CoverEdges.Width, h = CoverEdges.Height;
+            var pixels = new byte[h * CoverEdges.Stride];
+            void Paint(string id)
+            {
+                Array.Fill(pixels, (byte)255);
+                CoverEdges.Apply(pixels, id);
+            }
+            Paint("covers/the_shatterer.jpg");
+            var first = (byte[])pixels.Clone();
+            Paint("covers/daily-fishing.jpg");
+            Require(!pixels.AsSpan().SequenceEqual(first), "Identical brush marks across covers");
+            Paint("covers/the_shatterer.jpg");
+            Require(pixels.AsSpan().SequenceEqual(first), "Cover changed after reloading");
+            int translucent = 0;
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int p = (y * w + x) * 4;
+                byte a = pixels[p + 3];
+                int inset = Math.Min(Math.Min(x, w - 1 - x), Math.Min(y, h - 1 - y));
+                if (inset == 0) Require(a == 0, "Visible rectangular cutoff");
+                if (inset >= 48) Require(a == 255, "Edge encroaches on the illustration");
+                if (y > 100 && y < h - 100 && inset >= 28) Require(a == 255, "Edge reaches the caption");
+                Require(pixels[p] == a && pixels[p + 1] == a && pixels[p + 2] == a,
+                    "Stray color outside a premultiplied brush stroke");
+                if (a > 0 && a < 255) translucent++;
+            }
+            Require(translucent > w + h, "Missing feathered edges");
+        }
+
         internal static void Run()
         {
+            CheckEdges();
             Require(AdventureMotion.Rail == 788 && AdventureMotion.Width * 3 == AdventureMotion.Height * 2 &&
                 AdventureMotion.FocusWidth * 3 == AdventureMotion.FocusHeight * 2 &&
                 AdventureMotion.FocusWidth > AdventureMotion.Width,

@@ -1,6 +1,6 @@
 # Quoxdoo's Next Adventure data notes
 
-Version **1.3.6** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes public daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
+Version **1.3.7** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes public daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
 
 | Data | Source and behavior |
 | --- | --- |
@@ -17,9 +17,11 @@ Version **1.3.6** bundles 126 activities, their directions and starting waypoint
 
 The 142 [cover JPEGs](ref/covers) are AI-generated illustrations inspired by the [Story Journal](https://wiki.guildwars2.com/wiki/Story_Journal). Each bundled activity has a cover named for its ID. Daily cards use 16 additional illustrations or reuse a relevant activity cover. Follow the directions and waypoint for navigation.
 
-The carousel displays each 512 × 768 portrait in full. Keep the main subject large, with faces, highlights and crisp edges above or below the lettering. Allow about a quarter of the height for a quieter opening around the title. A soft ridge, a bend in a river or a branch at the edge can connect the scene across this space. Check the artwork with a two-line title and a countdown. The module draws the caption over a single soft shadow.
+The carousel uses each 512 × 768 portrait at its original aspect ratio. Keep the main subject large, with faces, highlights and crisp edges above or below the lettering. Allow about a quarter of the height for a quieter opening around the title. A soft ridge, a bend in a river or a branch at the edge can connect the scene across this space. Check the artwork with a two-line title and a countdown. The module draws the caption over a single soft shadow.
 
-The text shadow, card edges, panel background, clock, arrows, location pin, copy icon and waypoint button share [one texture](ref/card.png).
+[CoverEdges.cs](CoverEdges.cs) gives each portrait a lightly brushed edge. The module uses the cover path to keep the strokes consistent when an illustration reappears. It applies them once while loading the texture, so they move and scale with the artwork. The source JPEGs stay unchanged.
+
+The text shadow, panel background, clock, arrows, location pin, copy icon and waypoint button share [one texture](ref/card.png).
 
 ## Identifiers
 
