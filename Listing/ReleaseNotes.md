@@ -1,7 +1,8 @@
-## Quoxdoo's Next Adventure 1.3.2
+## Quoxdoo's Next Adventure 1.3.3
 
-- The illustration fills each card. A soft shadow follows the centered title to keep it readable over bright scenery.
-- A smaller line below the title shows the activity type and countdown or Wizard's Vault progress.
-- Long titles wrap into two centered lines. The countdown holds its place as the seconds tick.
+- The activity type sits above the title. Look below it for the countdown or your Wizard's Vault progress.
+- Nine illustrations have quieter backgrounds. A slightly stronger shadow keeps the text readable over bright scenes.
+- The nine activity tabs span the top of the window. The search box has been removed.
+- A white pin marks the map name. The instructions have more space above the waypoint controls.
 
-The window keeps its original size. Your shortcuts, API permissions and map settings stay the same.
+Your shortcuts, API permissions and map settings stay the same.

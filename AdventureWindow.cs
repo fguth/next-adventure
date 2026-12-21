@@ -45,7 +45,7 @@ namespace AdventureGuide
         internal AdventureWindow(string name, ContentsManager content, SettingEntry<KeyBinding> toggle,
             AdventureAccount account, SettingEntry<KeyBinding> mapKey, SettingEntry<bool> centerMap)
             : base(name, "fguth.adventureguide", content, toggle,
-                new Point(Rail + 2 * Side + 74, 768))
+                new Point(Rail + 2 * Side + 74, 768), showSearch: false)
         {
             // Reclaim the empty gap under Blish's title bar, retaining the same outer frame.
             ContentRegion = new Rectangle(ContentRegion.X, 64, Rail + 2 * Side, Height - 64 - 41);
@@ -54,17 +54,16 @@ namespace AdventureGuide
             _locator = new WaypointLocator(mapKey, _art, centerMap);
             _ink = _art.Get("card.png");
             int[] widths = { 40, 68, 68, 54, 80, 72, 59, 76, 70 };
-            int x = Side - 6;
+            int gap = (Rail - widths.Sum()) / (widths.Length - 1);
+            int x = Side;
             _types = new AdventureLink[widths.Length];
             for (int i = 0; i < widths.Length; i++)
             {
                 var type = (AdventureType)i;
                 _types[i] = new AdventureLink(this, new Rectangle(x, 0, widths[i], 34),
                     type.ToString(), () => SelectType(type), _ink) { IsTab = true };
-                x += widths[i];
+                x += widths[i] + gap;
             }
-            Search.Width = 172;
-            Search.Location = new Point(Side + Rail - Search.Width, 2);
 
             _strip = new AdventureStrip(this, new Point(Side, RailTop), _art, Choose);
             _strip.MouseWheelScrolled += (s, e) =>
@@ -79,10 +78,10 @@ namespace AdventureGuide
             _empty = Line(Side, RailTop, Rail, AdventureMotion.FocusHeight, Muted, 16);
             _empty.HorizontalAlignment = HorizontalAlignment.Center;
 
-            _place = new AdventureLocation() { Parent = this, Location = new Point(Side, Footer), Size = new Point(Rail, 34) };
+            _place = new AdventureLocation(_ink) { Parent = this, Location = new Point(Side, Footer), Size = new Point(Rail, 26) };
             for (int i = 0; i < _steps.Length; i++)
             {
-                int y = Footer + 37 + 24 * i;
+                int y = _place.Bottom + 3 + 24 * i;
                 _steps[i] = Line(Side + 24, y, Rail - 24, 24, new Color(218, 226, 223), 16);
             }
             _waypoint = new AdventureLink(this, new Rectangle(Side, Actions, 202, ActionHeight),
@@ -137,7 +136,6 @@ namespace AdventureGuide
         {
             _locator.Cancel();
             _details.Select(null);
-            Search.Text = "";
             SelectType(AdventureType.All);
         }
 
@@ -182,7 +180,7 @@ namespace AdventureGuide
             _forward.Enabled = _carousel.CanGoForward;
             _empty.Visible = Selected == null;
             _empty.Text = _type == AdventureType.Daily && _art.Rotation.Dailies.Length == 0
-                ? _live.DailyStatus : EmptyMessage;
+                ? _live.DailyStatus : "No activities available in this category. Try another tab.";
             _details.Select(Selected?.Id);
             if (_details.Displayed == Selected?.Id) BindDetails();
             PaintDetails();

@@ -10,7 +10,7 @@
 
 ## Pick your next adventure
 
-Press **Ctrl+Shift+A** or click the compass. Use the mouse wheel or arrows to browse **126 illustrated adventures**. Select a cover for directions, or search the current tab by map, activity or goal.
+Press **Ctrl+Shift+A** or click the compass. Use the mouse wheel or arrows to browse **126 illustrated adventures**. Choose a tab for the type of activity you want. Select a cover for directions.
 
 | Catch The Shatterer | Finish today's objectives |
 | --- | --- |
@@ -50,7 +50,7 @@ The guide checks your Vault when authorized, then about once a minute while open
 <details>
 <summary>How schedules and public dailies update</summary>
 
-Of 74 event routes, 49 have fixed starts and 25 depend on your map instance. The clock beside the activity type counts down to the start. **Due now** marks the scheduled minute. Timers tick every second. The guide reorders cards every minute and preserves your selection while available. Allow extra time for queues.
+Of 74 event routes, 49 have fixed starts and 25 depend on your map instance. The clock below the title counts down to the start. **Due now** marks the scheduled minute. Timers tick every second. The guide reorders cards every minute and preserves your selection while available. Allow extra time for queues.
 
 At startup and every six hours while open, the guide checks ArenaNet's boss roster and [68 GW2 Wiki schedules](TIMERS.md). Built-in times work offline. Public dailies refresh at startup, at UTC reset and every 30 minutes while open. Overdue checks run when you reopen the guide.
 

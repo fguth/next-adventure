@@ -77,7 +77,7 @@ namespace AdventureGuide
             Require(cards.First == 5 && cards.Selected == 6, "Restore the selected slot when results grow");
             cards.Reset();
             Require(cards.Count == 0 && cards.Selected == -1 && cards.First == 0 &&
-                !cards.CanGoBack && !cards.CanGoForward, "Clear search state");
+                !cards.CanGoBack && !cards.CanGoForward, "Reset the carousel when the result set is empty");
             CheckMotion();
             CheckLiveGrowth();
             CheckDetails();

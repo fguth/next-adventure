@@ -11,6 +11,7 @@ namespace AdventureGuide
     internal sealed class AdventureLocation : Control
     {
         private Activity _activity;
+        private readonly Texture2D _atlas;
         private string _duration;
         private string _reset;
         private long _lastSecond = -1;
@@ -24,8 +25,9 @@ namespace AdventureGuide
             }
         }
 
-        internal AdventureLocation()
+        internal AdventureLocation(Texture2D atlas)
         {
+            _atlas = atlas;
             SpriteBatchParameters = new SpriteBatchParameters(transformMatrix: Matrix.Identity);
         }
 
@@ -39,8 +41,15 @@ namespace AdventureGuide
             if (_activity.Category == Activity.Daily)
                 end = DrawReset(batch, area, font, scale) - (int)(18 * scale);
 
-            var title = PixelText.Fit(_activity.Map, PixelText.Font(22, scale, true), end - area.X - (int)(160 * scale));
-            PixelText.Draw(batch, this, _activity.Map, title, area, AdventureArt.Parchment);
+            if (_atlas != null)
+            {
+                int side = (int)Math.Round(17 * scale);
+                var pin = new Rectangle(area.X, area.Y + (area.Height - side) / 2, side, side);
+                batch.DrawOnCtrl(this, _atlas, pin, AdventureArt.Pin, Color.White);
+                area.X += (int)Math.Round(24 * scale);
+            }
+            var title = PixelText.Fit(_activity.Map, font, end - area.X - (int)(160 * scale));
+            PixelText.Draw(batch, this, _activity.Map, title, area, Color.White);
             area.X += (int)(title.MeasureString(_activity.Map).Width + 16 * scale);
             PixelText.Draw(batch, this, "•", font, area, AdventureArt.Secondary);
             area.X += (int)(font.MeasureString("•").Width + 13 * scale);

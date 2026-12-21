@@ -47,7 +47,7 @@ namespace FieldUi
         protected abstract void UpdateStatus(string message);
 
         protected FieldWindow(string name, string id, ContentsManager content, SettingEntry<KeyBinding> key,
-            Point size, SettingEntry<string> saved = null, int trackerTop = 0)
+            Point size, SettingEntry<string> saved = null, int trackerTop = 0, bool showSearch = true)
             : base(AsyncTexture2D.FromAssetId(155985), new Rectangle(40, 26, 913, 691),
                 new Rectangle(70, 71, 839, 605), size)
         {
@@ -72,8 +72,11 @@ namespace FieldUi
             _key.Value.Enabled = true;
             _key.Value.Activated += Toggle;
 
-            Search = new PixelTextBox { PlaceholderText = "Map or activity", Parent = this };
-            Search.TextChanged += (s, e) => ResetPage();
+            if (showSearch)
+            {
+                Search = new PixelTextBox { PlaceholderText = "Map or activity", Parent = this };
+                Search.TextChanged += (s, e) => ResetPage();
+            }
         }
 
         protected void ToggleHistory()
@@ -173,7 +176,7 @@ namespace FieldUi
 
         private void RefreshList()
         {
-            string query = (Search.Text ?? "").Trim();
+            string query = (Search?.Text ?? "").Trim();
             Results = Choices().Where(row => (_log == null || _log.Contains(row.Id) == _done) &&
                 (query.Length == 0 || $"{row.Title} {row.Map} {row.Note} {row.Hint}"
                     .IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)).ToArray();

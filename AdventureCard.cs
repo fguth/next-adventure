@@ -15,7 +15,7 @@ namespace AdventureGuide
     {
         internal static readonly Rectangle Clock = new Rectangle(160, 574, 36, 36);
         internal static readonly Rectangle Copy = new Rectangle(208, 574, 36, 36);
-        internal static readonly Color Parchment = new Color(255, 249, 235);
+        internal static readonly Rectangle Pin = new Rectangle(256, 574, 36, 36);
         internal static readonly Color Secondary = new Color(196, 209, 212);
         internal static readonly Color Aqua = new Color(159, 237, 227);
 
@@ -61,7 +61,7 @@ namespace AdventureGuide
         // Lay out the entire cover once, using the largest native title
         // face. One uniform transform moves every layer, including the glyphs.
         private const int CanvasWidth = 336, CanvasHeight = 504, CaptionWidth = CanvasWidth - 46;
-        private const int LineAdvance = 38, ClockSize = 18, ClockGap = 7, TimeGap = 18, SeparatorWidth = 30;
+        private const int LineAdvance = 38, ClockSize = 18, ClockGap = 7;
         private static readonly Rectangle Shadow = new Rectangle(612, 564, 400, 130);
         private static readonly Color Lettering = new Color(255, 253, 246);
         private static readonly Color Highlight = new Color(255, 225, 162);
@@ -75,8 +75,8 @@ namespace AdventureGuide
         private Entry _item;
         private string _category, _value, _line1, _line2;
         private BitmapFont _titleFace, _body;
-        private float _titleScale, _firstWidth, _secondWidth, _firstY, _metadataY;
-        private float _categoryWidth, _metadataWidth, _valueScale, _digitWidth, _colonWidth;
+        private float _titleScale, _firstWidth, _secondWidth, _firstY, _categoryY, _valueY;
+        private float _categoryWidth, _valueWidth, _valueScale, _digitWidth, _colonWidth;
         private long _lastSecond;
         private bool _countdown, _emphasize;
 
@@ -123,18 +123,15 @@ namespace AdventureGuide
             _value = activity.Progress ?? item.Metric ??
                 (activity.Category == AdventureCatalog.Meta ? activity.UnscheduledStart : null);
             _emphasize = activity.Progress != null || item.Scheduled.HasValue || _value == "In season";
-            if (activity.Progress != null && _category == "Wizard's Vault" &&
-                _body.MeasureString(_category).Width + SeparatorWidth + _body.MeasureString(_value).Width > CaptionWidth)
-                _category = "Vault";
             _categoryWidth = _body.MeasureString(_category).Width;
             _countdown = false;
             _lastSecond = -1;
-            FitTitle();
+            FitTitle(item.Scheduled.HasValue || _value != null);
             LayoutMetadata();
         }
 
         // Prefer a balanced two-line title to squeezing the whole name into a single line.
-        private void FitTitle()
+        private void FitTitle(bool hasValue)
         {
             _titleFace = PixelText.Font(36, 1, true);
             _line1 = _item.Title;
@@ -159,31 +156,30 @@ namespace AdventureGuide
             _firstWidth = _titleFace.MeasureString(_line1).Width * _titleScale;
             _secondWidth = _line2 == null ? 0 : _titleFace.MeasureString(_line2).Width * _titleScale;
 
-            // Center the title and its smaller caption together. The two rows
-            // of a wrapped title keep their own horizontal centers.
-            float titleHeight = (40 + (_line2 == null ? 0 : LineAdvance)) * _titleScale;
-            const int gap = 10, bodyHeight = 25;
-            float top = (CanvasHeight - titleHeight - gap - bodyHeight) / 2;
-            _firstY = top + 20 * _titleScale;
-            _metadataY = top + titleHeight + gap + bodyHeight / 2f;
+            // Keep the title on the centerline when the type and timer flank it.
+            // Untimed activities center the shorter two-part group as a whole.
+            const float bodyHeight = 25, gap = 10;
+            float halfTitle = (40 + (_line2 == null ? 0 : LineAdvance)) * _titleScale / 2;
+            float center = CanvasHeight / 2f + (hasValue ? 0 : (bodyHeight + gap) / 2);
+            float offset = halfTitle + gap + bodyHeight / 2;
+            _categoryY = center - offset;
+            _firstY = center - halfTitle + 20 * _titleScale;
+            _valueY = center + offset;
         }
 
         private void LayoutMetadata()
         {
-            _metadataWidth = _categoryWidth;
             if (_value == null) return;
             if (_countdown)
             {
-                // Reserve the same space for every digit, even when the text
-                // changes from 00:20 to 00:19. Only a format change moves the row.
-                _metadataWidth += TimeGap + ClockSize + ClockGap;
-                foreach (char c in _value) _metadataWidth += c == ':' ? _colonWidth : _digitWidth;
+                // Center the clock and digits together using fixed digit advances.
+                _valueWidth = ClockSize + ClockGap;
+                foreach (char c in _value) _valueWidth += c == ':' ? _colonWidth : _digitWidth;
                 return;
             }
             float width = _body.MeasureString(_value).Width;
-            float room = CaptionWidth - _categoryWidth - SeparatorWidth;
-            _valueScale = Math.Min(1, room / Math.Max(1, width));
-            _metadataWidth += SeparatorWidth + width * _valueScale;
+            _valueScale = Math.Min(1, CaptionWidth / Math.Max(1, width));
+            _valueWidth = width * _valueScale;
         }
 
         internal void Paint(SpriteBatch batch, Vector2 strip, float ui, float opacity, DateTimeOffset now)
@@ -218,7 +214,7 @@ namespace AdventureGuide
             void SoftShadow(float width, float center, float height)
             {
                 if (_atlas == null) return;
-                float span = Math.Min(CanvasWidth, width + 82);
+                float span = Math.Min(CanvasWidth, width + 94);
                 var point = origin + new Vector2((CanvasWidth - span) / 2, center + 2 - height / 2) * zoom;
                 batch.Draw(_atlas, point, Shadow, Color.White * opacity, 0, Vector2.Zero,
                     new Vector2(span / Shadow.Width, height / Shadow.Height) * zoom, SpriteEffects.None, 0);
@@ -241,30 +237,28 @@ namespace AdventureGuide
             }
 
             float secondY = _firstY + LineAdvance * _titleScale;
-            SoftShadow(_firstWidth, _firstY, 112);
-            if (_line2 != null) SoftShadow(_secondWidth, secondY, 112);
-            SoftShadow(_metadataWidth, _metadataY, 90);
+            SoftShadow(_categoryWidth, _categoryY, 96);
+            SoftShadow(_firstWidth, _firstY, 116);
+            if (_line2 != null) SoftShadow(_secondWidth, secondY, 116);
+            if (_value != null) SoftShadow(_valueWidth, _valueY, 96);
+
+            Text(_category, _body, (CanvasWidth - _categoryWidth) / 2, _categoryY, Lettering);
             Text(_line1, _titleFace, (CanvasWidth - _firstWidth) / 2, _firstY, Lettering, _titleScale);
             if (_line2 != null)
                 Text(_line2, _titleFace, (CanvasWidth - _secondWidth) / 2, secondY, Lettering, _titleScale);
 
-            float cursor = (CanvasWidth - _metadataWidth) / 2;
-            Text(_category, _body, cursor, _metadataY, Lettering);
             if (_value == null) return;
-            cursor += _categoryWidth;
+            float cursor = (CanvasWidth - _valueWidth) / 2;
             var accent = _emphasize ? Color.Lerp(Lettering, Highlight, light) : Lettering;
             if (!_countdown)
             {
-                float gap = (SeparatorWidth - _body.MeasureString("•").Width) / 2;
-                Text("•", _body, cursor + gap, _metadataY, Lettering);
-                Text(_value, _body, cursor + SeparatorWidth, _metadataY, accent, _valueScale);
+                Text(_value, _body, cursor, _valueY, accent, _valueScale);
                 return;
             }
 
-            cursor += TimeGap;
             if (_atlas != null)
             {
-                var point = origin + new Vector2(cursor, _metadataY - ClockSize / 2f) * zoom;
+                var point = origin + new Vector2(cursor, _valueY - ClockSize / 2f) * zoom;
                 float size = ClockSize * zoom / AdventureArt.Clock.Width;
                 batch.Draw(_atlas, point + new Vector2(1, 2) * zoom, AdventureArt.Clock, Ink * opacity,
                     0, Vector2.Zero, size, SpriteEffects.None, 0);
@@ -276,7 +270,7 @@ namespace AdventureGuide
                 string glyph = AdventureArt.ClockGlyph(digit);
                 float slot = digit == ':' ? _colonWidth : _digitWidth;
                 float padding = (slot - _body.MeasureString(glyph).Width) / 2;
-                Text(glyph, _body, cursor + padding, _metadataY, accent);
+                Text(glyph, _body, cursor + padding, _valueY, accent);
                 cursor += slot;
             }
         }

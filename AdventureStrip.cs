@@ -49,7 +49,7 @@ namespace AdventureGuide
         internal void ShowCards(Entry[] items, AdventureCarousel carousel, bool animate)
         {
             // Keep the slide across a clock refresh, but never reuse a
-            // moving viewport after a tab, search or roster change.
+            // moving viewport after a tab or roster change.
             if (Moving && _items != items)
             {
                 Moving = _items.Length == items.Length;

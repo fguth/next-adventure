@@ -4,7 +4,7 @@
 
 *Rendered preview over a gameplay screenshot with sample times.*
 
-Press **Ctrl+Shift+A** or click the compass. **All** puts upcoming starts first. Use the arrows, mouse wheel or search to explore **126 illustrated adventures**, from world bosses and expansion metas to seasonal festivals and beetle races.
+Press **Ctrl+Shift+A** or click the compass. **All** puts upcoming starts first. Choose a tab and use the arrows or mouse wheel to explore **126 illustrated adventures**, from world bosses and expansion metas to seasonal festivals and beetle races.
 
 ## Catch The Shatterer
 
