@@ -7,9 +7,6 @@ namespace Quoxdoo.UI
     internal sealed class ToolbarState
     {
         internal const int Cell = 30;
-        // The overlay has no painted menu backing. Its larger, solid silhouettes
-        // need less ink at rest than the game's more open glyphs.
-        internal const float IdleOpacity = .38f;
         private readonly ToolbarVisibility _visibility = new ToolbarVisibility();
         private float _area, _alertHoverMs;
         private bool _held, _pending;
@@ -18,6 +15,8 @@ namespace Quoxdoo.UI
         internal bool Highlighted { get; private set; }
         internal bool Pressed { get; private set; }
         internal float Opacity { get; private set; }
+        internal float EdgeOpacity { get; private set; }
+        internal int Tint { get; private set; }
         internal bool AlertInspected => _alertHoverMs >= 500;
         internal void ResetAlertHover() => _alertHoverMs = 0;
 
@@ -26,10 +25,6 @@ namespace Quoxdoo.UI
 
         internal static bool InToolbar(int x, int y, int menuRight, bool onCornerIcon) =>
             x >= 0 && (uint)y < Cell && (x < menuRight || onCornerIcon);
-
-        // GW2 places three icons every 100 Blish units (40.5 px at 1.215x).
-        // Round the boundaries together so the hit areas meet at every scale.
-        internal static int Boundary(int index) => (100 * index + 1) / 3;
 
         internal void Press()
         {
@@ -52,10 +47,10 @@ namespace Quoxdoo.UI
         }
 
         internal void Update(float ms, bool shown, bool inArea, bool over, bool unread, bool focused = true,
-            bool mapOpen = false, bool closeKeyDown = false)
+            bool mapOpen = false, bool closeKeyDown = false, double tickAgeMs = 0)
         {
-            float visibility = _visibility.Update(ms, shown, mapOpen, closeKeyDown);
-            Interactive = shown && !mapOpen && visibility > 0;
+            float visibility = _visibility.Update(ms, shown, mapOpen, closeKeyDown, tickAgeMs);
+            Interactive = _visibility.Interactive && visibility > 0;
             if (!Interactive || !over) Cancel();
             Pressed = _held || _pending;
             Highlighted = Interactive && over && !Pressed;
@@ -68,7 +63,11 @@ namespace Quoxdoo.UI
             else if (Interactive && inArea) _area = Math.Min(1f, _area + ms / 180f);
             else if (!mapOpen) _area = Math.Max(0f, _area - ms / 450f);
             if (visibility == 0) _area = 0;
-            Opacity = visibility * (IdleOpacity + (1f - IdleOpacity) * _area);
+            const float idle = ToolbarVisibility.IdleOpacity;
+            float strength = idle + (1f - idle) * _area;
+            Tint = Pressed ? 215 : ToolbarVisibility.MenuTint(strength);
+            EdgeOpacity = visibility * ToolbarVisibility.EdgeOpacity(strength);
+            Opacity = visibility * strength;
         }
     }
 }

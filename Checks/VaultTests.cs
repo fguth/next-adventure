@@ -107,20 +107,21 @@ namespace AdventureGuide
                 2 => Task.FromException<WizardVault>(new TimeoutException()),
                 _ => Task.FromResult(completed)
             });
-            sync.Tick(false, now);
-            sync.Tick(false, now);
-            sync.Tick(true, now.AddSeconds(59));
-            sync.Tick(false, now.AddMinutes(1));
-            Require(reads == 1 && sync.Current == partial, "only warm once and do not poll a closed window");
-            sync.Tick(true, now.AddMinutes(2));
-            sync.Tick(true, now.AddMinutes(2));
+            sync.Tick(now);
+            sync.Tick(now);
+            sync.Tick(now.AddSeconds(59));
+            Require(reads == 1 && sync.Current == partial, "reopening does not force another Vault request");
+            sync.Tick(now.AddMinutes(1));
+            sync.Tick(now.AddMinutes(1));
             Require(sync.Failed && sync.Current == partial, "temporary outage keeps same-day progress");
-            sync.Tick(true, now.AddMinutes(4));
-            sync.Tick(true, now.AddMinutes(4));
+            sync.Tick(now.AddMinutes(2));
+            Require(reads == 2, "failed Vault requests wait two minutes");
+            sync.Tick(now.AddMinutes(3));
+            sync.Tick(now.AddMinutes(3));
             Require(!sync.Failed && sync.Current == completed && sync.Current.Remaining.Length == 0,
                 "authoritative completion clears the last card");
-            sync.Tick(true, now.AddMinutes(10).ToOffset(TimeSpan.FromHours(-5)));
-            sync.Tick(true, now.AddMinutes(10));
+            sync.Tick(now.AddMinutes(10).ToOffset(TimeSpan.FromHours(-5)));
+            sync.Tick(now.AddMinutes(10));
             Require(sync.Current == null, "reject previous UTC day");
 
             var first = new TaskCompletionSource<WizardVault>();
@@ -131,12 +132,12 @@ namespace AdventureGuide
                 oldRequest = token;
                 return first.Task;
             });
-            delayed.Tick(true, now);
+            delayed.Tick(now);
             delayed.Reset();
             Require(oldRequest.IsCancellationRequested && delayed.Current == null, "cancel on permission change");
-            delayed.Tick(true, now);
+            delayed.Tick(now);
             first.SetResult(partial);
-            delayed.Tick(true, now);
+            delayed.Tick(now);
             Require(delayed.Current == completed, "late response from another account ignored");
             delayed.Reset();
             Require(delayed.Current == null, "revocation removes loaded objectives");

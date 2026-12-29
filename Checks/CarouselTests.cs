@@ -161,6 +161,9 @@ namespace AdventureGuide
                 var details = new AdventureDetails();
                 details.Select("first");
                 Require(details.Ready && details.Opacity == 1 && !details.Moving, "First footer must be visible");
+                details.PressMap();
+                Require(details.ReleaseMap() && !details.ReleaseMap(), "One map request per button click");
+                details.PressMap();
                 details.Select("second");
                 Require(!details.Ready, "Old link still actionable");
                 int swaps = 0;
@@ -177,11 +180,14 @@ namespace AdventureGuide
                     Require(!details.Ready || details.Displayed == "second", "Stale waypoint");
                 }
                 Require(swaps == 1 && details.Ready && !details.Moving && details.Opacity == 1, "Incomplete fade");
+                Require(!details.ReleaseMap(), "Releasing a held button must not open the next card's waypoint");
                 details.Select("third");
                 details.Advance(38);
+                details.PressMap();
                 float level = details.Opacity;
                 details.Select("second");
                 Require(details.Opacity == level && !details.Advance(20) && details.Opacity > level, "Reversal jumped");
+                Require(!details.ReleaseMap(), "A press during a transition cannot target the restored card");
                 details.Select("third");
                 details.Advance(10);
                 details.Select("fourth");

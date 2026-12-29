@@ -97,8 +97,8 @@ namespace Quoxdoo.UI
             }
             if (start > _hostLeft) return;
             int index = (_hostLeft - start) / Cell;
-            int offset = ToolbarState.Boundary(index);
-            _slotWidth = ToolbarState.Boundary(index + 1) - offset;
+            int offset = ToolbarVisibility.Boundary(index);
+            _slotWidth = ToolbarVisibility.Boundary(index + 1) - offset;
             Left = _placedLeft = start + offset;
             Width = _slotWidth;
         }
@@ -128,7 +128,8 @@ namespace Quoxdoo.UI
                 (keyboard.State.IsKeyDown(Keys.M) || keyboard.State.IsKeyDown(Keys.Escape));
             bool wasInteractive = _state.Interactive;
             _state.Update((float)gameTime.ElapsedGameTime.TotalMilliseconds, shown, inArea, over,
-                HasUnreadAlert, focused, GameService.Gw2Mumble.UI.IsMapOpen, closeKeyDown);
+                HasUnreadAlert, focused, GameService.Gw2Mumble.UI.IsMapOpen, closeKeyDown,
+                GameService.Gw2Mumble.TimeSinceTick.TotalMilliseconds);
             if (!_state.Interactive)
             {
                 if (mouse.ActiveControl == this) mouse.UnsetActiveControl();
@@ -162,10 +163,17 @@ namespace Quoxdoo.UI
             int size = (int)Math.Round(Cell * scale);
             int x = (int)Math.Round((origin.X + Width * .5) * scale - size * .5);
             var dest = new Rectangle(x - origin.X, (int)Math.Floor(origin.Y * scale) - origin.Y, size, size);
-            var tint = _state.Pressed ? new Color(215, 215, 215) : Color.White;
+            var tint = new Color(_state.Tint, _state.Tint, _state.Tint);
             if (texture != null && texture.HasTexture && texture.Texture != ContentService.Textures.Error)
             {
-                batch.DrawOnCtrl(this, texture.Texture, dest, Source(dest.Width), tint * _state.Opacity);
+                var source = Source(dest.Width);
+                if (_state.EdgeOpacity > 0 && texture.Texture.Height == 2 * Sides[Sides.Length - 1])
+                {
+                    var edge = source;
+                    edge.Y = texture.Texture.Height / 2;
+                    batch.DrawOnCtrl(this, texture.Texture, dest, edge, Color.White * _state.EdgeOpacity);
+                }
+                batch.DrawOnCtrl(this, texture.Texture, dest, source, tint * _state.Opacity);
                 _state.MarkPainted();
             }
 

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -14,9 +13,6 @@ namespace AdventureGuide
 {
     internal sealed class AdventureAccount : IDisposable
     {
-        [Flags]
-        private enum Access { None = 0, Account = 1, Unlocks = 2, Progression = 4 }
-
         private const string Local = "Connect your account in Blish HUD to see your progress.";
         private const string VaultPath = "/v2/account/wizardsvault/daily";
         private static readonly Logger Log = Logger.GetLogger<AdventureAccount>();
@@ -28,16 +24,11 @@ namespace AdventureGuide
             Timeout = TimeSpan.FromSeconds(12)
         };
         private readonly Gw2ApiManager _api;
-        private readonly Stopwatch _clock = Stopwatch.StartNew();
-        private TimeSpan _nextRead;
+        private readonly ProfileSync _profile;
         private Access _access;
         private int _tokenChanged;
         private bool _disposed;
-        private CancellationTokenSource _cancel;
-        private Task<AdventureProfile> _pending;
-        private AdventureProfile _current = new AdventureProfile();
-
-        public AdventureProfile Profile => Volatile.Read(ref _tokenChanged) == 0 ? _current : new AdventureProfile();
+        public AdventureProfile Profile => Volatile.Read(ref _tokenChanged) == 0 ? _profile.Current : new AdventureProfile();
         internal WizardVault Vault => Volatile.Read(ref _tokenChanged) == 0 ? _vault.Current : null;
         internal string VaultStatus => (_access & Access.Progression) != 0 && Volatile.Read(ref _tokenChanged) == 0
             ? _vault.Status : "Enable Account and Progression in Blish HUD to see your Wizard's Vault objectives.";
@@ -47,7 +38,8 @@ namespace AdventureGuide
         public AdventureAccount(Gw2ApiManager api)
         {
             _api = api;
-            _vault = new VaultSync(ReadVaultAsync);
+            _profile = new ProfileSync((access, cancel) => Task.Run(() => ReadAsync(access, cancel), cancel));
+            _vault = new VaultSync((day, cancel) => Task.Run(() => ReadVaultAsync(day, cancel), cancel));
             _api.SubtokenUpdated += TokenChanged;
         }
 
@@ -63,7 +55,7 @@ namespace AdventureGuide
             return access;
         }
 
-        public void Tick(bool visible, DateTimeOffset now)
+        public void Tick(DateTimeOffset now)
         {
             if (_disposed) return;
             var access = Permissions();
@@ -79,42 +71,21 @@ namespace AdventureGuide
             {
                 bool ready = _vault.Current != null && !_vault.Failed;
                 bool failed = _vault.Failed;
-                if (_vault.Tick(visible, now))
+                if (_vault.Tick(now))
                 {
                     if (!ready && !_vault.Failed && _vault.Current != null)
                         Log.Info("Wizard's Vault daily progress loaded and completion filter applied.");
                     if (!failed && _vault.Failed)
-                        Log.Info("Wizard's Vault daily progress unavailable. Will retry while the guide is open.");
+                        Log.Info("Wizard's Vault daily progress unavailable. Will retry in the background.");
                     Revision++;
                 }
             }
 
-            if (_pending != null)
+            if (_profile.Tick(_access, now))
             {
-                if (!_pending.IsCompleted || Volatile.Read(ref _tokenChanged) != 0) return;
-                var snapshot = _pending.GetAwaiter().GetResult();
-                _pending = null;
-                _cancel.Dispose();
-                _cancel = null;
-                var missing = snapshot.Access == null ||
-                              (access.HasFlag(Access.Unlocks) && snapshot.Mounts == null) ||
-                              (access.HasFlag(Access.Progression) && snapshot.Completed == null);
-                // Keep confirmed entries through a transient read failure. Reset() drops
-                // all in-memory data on token or permission changes.
-                if (snapshot.AccountId != Guid.Empty && snapshot.AccountId == _current.AccountId)
-                {
-                    snapshot.Mounts ??= _current.Mounts;
-                    snapshot.Completed ??= _current.Completed;
-                    snapshot.Progress ??= _current.Progress;
-                }
-                _current = snapshot;
-                Status = Describe(_current);
+                Status = Describe(_profile.Current);
                 Revision++;
-                _nextRead = _clock.Elapsed + TimeSpan.FromMinutes(missing ? 1 : 3);
             }
-            if (!visible || _clock.Elapsed < _nextRead) return;
-            _cancel = new CancellationTokenSource(TimeSpan.FromSeconds(15));
-            _pending = ReadAsync(access, _cancel.Token);
         }
 
         // Blish's Gw2Sharp version predates Wizard's Vault. Delegate only this endpoint
@@ -158,6 +129,7 @@ namespace AdventureGuide
         private async Task<AdventureProfile> ReadAsync(Access access, CancellationToken cancel)
         {
             var snapshot = new AdventureProfile();
+            if (cancel.IsCancellationRequested) return snapshot;
             var reads = new List<Task>();
             // RawValue preserves expansions released after Gw2Sharp's GameAccess enum.
             reads.Add(ReadSection(() => _api.Gw2ApiClient.V2.Account.GetAsync(cancel), account =>
@@ -202,12 +174,7 @@ namespace AdventureGuide
         private void Reset()
         {
             _vault.Reset();
-            _cancel?.Cancel();
-            _cancel?.Dispose();
-            _cancel = null;
-            _pending = null;
-            _nextRead = TimeSpan.Zero;
-            _current = new AdventureProfile();
+            _profile.Reset();
             Revision++;
         }
 

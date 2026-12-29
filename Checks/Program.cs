@@ -6,6 +6,7 @@ using FieldUi;
 PlannerTests.Run();
 LiveTests.Run();
 VaultTests.Run();
+RefreshTests.Run();
 if (args.Contains("--live"))
 {
     await LiveTests.CheckPublicFeeds();
@@ -15,7 +16,7 @@ CarouselTests.Run();
 WaypointTests.Run();
 MapMotionTests.Run();
 PackageTests.Run("AdventureGuide", "Next Adventure", ["account", "progression", "unlocks"],
-    ["card.png", "locator.png", ..AdventureCatalog.All.Select(a => a.Cover).Concat(AdventureRotation.ExtraCovers).Distinct()]);
+    ["card.png", "locator.png", "emblem.png", ..AdventureCatalog.All.Select(a => a.Cover).Concat(AdventureRotation.ExtraCovers).Distinct()]);
 
 // Exercise every start minute, including year rollover, from a non-UTC local clock.
 var midnight = new DateTimeOffset(2026, 12, 31, 0, 0, 0, TimeSpan.Zero);

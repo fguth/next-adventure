@@ -52,6 +52,7 @@ namespace Quoxdoo.UI
     internal abstract class PixelWindow : StandardWindow
     {
         protected string WindowTitle { get; set; }
+        protected Texture2D TitleEmblem { get; set; }
 
         protected PixelWindow(AsyncTexture2D background, Rectangle frame, Rectangle content, Point size)
             : base(background, frame, content, size) => Title = "";
@@ -62,8 +63,19 @@ namespace Quoxdoo.UI
             if (string.IsNullOrEmpty(WindowTitle)) return;
             float scale = GameService.Graphics.UIScaleMultiplier;
             var bar = TitleBarBounds;
-            bar.X += 14;
-            bar.Width -= 66;
+            int inset = 14;
+            if (TitleEmblem != null && !TitleEmblem.IsDisposed && TitleEmblem != ContentService.Textures.Error)
+            {
+                // A game-style emblem overlaps the title strip. Tuck it inside the
+                // screen at the top and left edges, keeping the title clear of it.
+                int side = Math.Min(100, 66 + Math.Max(0, Top));
+                int x = Math.Max(-Left, 22 - side / 2);
+                int y = Math.Max(-Top, bar.Height / 2 - side / 2);
+                batch.DrawOnCtrl(this, TitleEmblem, new Rectangle(bar.X + x, bar.Y + y, side, side), Color.White);
+                inset = x + side + 7;
+            }
+            bar.X += inset;
+            bar.Width -= inset + 52;
             var area = PixelText.Rect(this, bar, scale);
             var font = PixelText.Fit(WindowTitle, PixelText.Font(32, scale), area.Width);
             PixelText.Draw(batch, this, WindowTitle, font, area, ContentService.Colors.ColonialWhite, batchScale: scale);

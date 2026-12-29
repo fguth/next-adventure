@@ -8,7 +8,7 @@ using Quoxdoo.UI;
 
 namespace AdventureGuide
 {
-    // Text tabs, arrow icons and the illustrated waypoint action share hover and click behavior.
+    // Text tabs, arrow icons and the copy link share hover and click behavior.
     internal sealed class AdventureLink : Control
     {
         internal string Caption { get; set; }
@@ -63,20 +63,12 @@ namespace AdventureGuide
             else
             {
                 var area = PixelText.Bounds(this, scale);
-                bool action = !IsTab && !IsTextLink;
                 if (IsTab)
                 {
                     if (_atlas != null && (Highlighted || _hover > 0))
                         batch.DrawOnCtrl(this, _atlas, area, new Rectangle(392, 620, 200, 82),
                             Color.White * (Highlighted ? 1f : .34f * _hover));
                     area = PixelText.Rect(this, new Rectangle(0, 0, Width, Height - 2), scale);
-                }
-                if (action && _atlas != null)
-                {
-                    var tint = !Enabled ? Color.White * .5f : Color.Lerp(new Color(217, 225, 223), Color.White, _hover);
-                    batch.DrawOnCtrl(this, _atlas, area, new Rectangle(0, 632, 368, 72), tint);
-                    area = PixelText.Rect(this, new Rectangle(40, 0, Width - 52, Height), scale);
-                    if (Enabled) color = Color.Lerp(ivory, Color.White, _hover);
                 }
                 var font = PixelText.Fit(Caption, PixelText.Font(16, scale),
                     area.Width - (IsTextLink ? (int)(22 * scale) : 4));

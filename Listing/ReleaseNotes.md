@@ -1,10 +1,5 @@
-**Quoxdoo's Next Adventure** has 14 new cover illustrations. Face the fiery dragon over Hoelbrak, race a roller beetle along the lakeshore, or climb toward the Wizard's Tower.
+**Quoxdoo's Next Adventure** now refreshes events, public dailies and authorized account progress in the background. Open **All** or **Daily** to pick up the latest results without waiting for a fresh check.
 
-## Using the guide
-
-- Press **Ctrl+Shift+A** or click the compass to browse 126 illustrated adventures, from world bosses and meta-events to festivals, races and jumping puzzles.
-- See **Happening Now** for the estimated duration of an encounter, with countdowns for upcoming events.
-- Select **Show on Map** to find the starting waypoint. Click its name to copy the chat link.
-- Open **Daily** for public achievements. Grant **Account** and **Progression** to see unfinished Wizard's Vault objectives and Astral Acclaim rewards.
-
-Timers, waypoints and public dailies work without an API key.
+- The title bar now features the compass, with more space above the tabs and below the waypoint controls.
+- **Show on Map** uses a standard Blish HUD button. Click the waypoint name beside it to copy the chat link.
+- The guide prepares the first covers in **All** and **Daily** while the window is closed.

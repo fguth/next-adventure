@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Blish_HUD;
+using Blish_HUD.Contexts;
 using Blish_HUD.Controls;
 using Blish_HUD.Input;
 using Blish_HUD.Modules.Managers;
@@ -15,42 +17,51 @@ namespace AdventureGuide
 {
     internal sealed class AdventureWindow : FieldWindow
     {
-        private const int Side = 40, RailTop = 52;
+        private const int Inset = 16, VerticalInset = 26, HeaderHeight = 40, Side = 40;
+        private const int TabHeight = 34, RailTop = TabHeight + 12;
         private const int Rail = AdventureMotion.Rail;
-        private const int Footer = RailTop + AdventureMotion.FocusHeight + 16;
-        private const int Actions = Footer + 120;
-        private const int ActionHeight = 41;
+        private const int Footer = RailTop + AdventureMotion.FocusHeight + 12;
+        private const int LocationHeight = 26, StepHeight = 24, StepCount = 3, StepIndent = 24;
+        private const int StepsTop = Footer + LocationHeight + 4;
+        private const int Rule = StepsTop + StepCount * StepHeight + 12;
+        private const int Actions = Rule + 10, ActionHeight = 34;
+        private const int BodyHeight = Actions + ActionHeight;
         private readonly AdventureArt _art;
         private readonly Texture2D _ink;
         private readonly AdventureAccount _account;
-        private readonly AdventureLive _live = new AdventureLive();
+        private readonly AdventureFeed _feed = new AdventureFeed();
+        private readonly AdventureLive _live;
+        private readonly AdventurePages _pages = new AdventurePages();
         private readonly AdventureCarousel _carousel = new AdventureCarousel();
         private readonly AdventureStrip _strip;
         private readonly AdventureDetails _details = new AdventureDetails();
         private readonly AdventureLink[] _types;
         private AdventureType _type;
         private readonly AdventureLink _back, _forward;
-        private readonly AdventureLink _waypoint, _copy;
+        private readonly StandardButton _waypoint;
+        private readonly AdventureLink _copy;
         private readonly WaypointLocator _locator;
         private string _copiedLink;
         private float _copyScale;
         private readonly AdventureLocation _place;
         private readonly Label _empty, _feedback;
-        private readonly Label[] _steps = new Label[3];
+        private readonly Label[] _steps = new Label[StepCount];
         private bool _animate;
         private int _preload;
         private int _revision;
-        private long _minute;
 
         internal AdventureWindow(string name, ContentsManager content, SettingEntry<KeyBinding> toggle,
             AdventureAccount account, SettingEntry<KeyBinding> mapKey, SettingEntry<bool> centerMap)
             : base(name, "fguth.adventureguide", content, toggle,
-                new Point(Rail + 2 * Side + 74, 768), showSearch: false)
+                new Point(Rail + 2 * (Side + Inset), HeaderHeight + BodyHeight + 2 * VerticalInset), showSearch: false)
         {
-            // Reclaim the empty gap under Blish's title bar, retaining the same outer frame.
-            ContentRegion = new Rectangle(ContentRegion.X, 64, Rail + 2 * Side, Height - 64 - 41);
+            ContentRegion = new Rectangle(Inset, HeaderHeight + VerticalInset, Rail + 2 * Side, BodyHeight);
             _art = new AdventureArt(content);
+            TitleEmblem = _art.Get("emblem.png");
             _account = account;
+            _live = new AdventureLive(ReadFestival,
+                (day, festival, schedules, token) => Task.Run(() => _feed.Fetch(day, festival, schedules, token), token),
+                message => Logger.GetLogger<AdventureLive>().Info(message));
             _locator = new WaypointLocator(mapKey, _art, centerMap);
             _ink = _art.Get("card.png");
             int[] widths = { 34, 112, 64, 52, 76, 132, 58, 128, 68 };
@@ -67,7 +78,7 @@ namespace AdventureGuide
                     AdventureType.Mastery => "Mastery Insights",
                     _ => type.ToString()
                 };
-                _types[i] = new AdventureLink(this, new Rectangle(x, 0, widths[i], 34),
+                _types[i] = new AdventureLink(this, new Rectangle(x, 0, widths[i], TabHeight),
                     title, () => SelectType(type), _ink) { IsTab = true };
                 x += widths[i] + gap;
             }
@@ -85,15 +96,14 @@ namespace AdventureGuide
             _empty = Line(Side, RailTop, Rail, AdventureMotion.FocusHeight, Muted, 16);
             _empty.HorizontalAlignment = HorizontalAlignment.Center;
 
-            _place = new AdventureLocation(_ink) { Parent = this, Location = new Point(Side, Footer), Size = new Point(Rail, 26) };
+            _place = new AdventureLocation(_ink) { Parent = this, Location = new Point(Side, Footer), Size = new Point(Rail, LocationHeight) };
             for (int i = 0; i < _steps.Length; i++)
-            {
-                int y = _place.Bottom + 3 + 24 * i;
-                _steps[i] = Line(Side + 24, y, Rail - 24, 24, new Color(218, 226, 223), 16);
-            }
-            _waypoint = new AdventureLink(this, new Rectangle(Side, Actions, 202, ActionHeight),
-                "Show on Map", OpenWaypoint, _ink);
-            _copy = new AdventureLink(this, new Rectangle(Side + 220, Actions, 1, ActionHeight), "", () =>
+                _steps[i] = Line(Side, StepsTop + StepHeight * i, Rail, StepHeight, new Color(230, 228, 215), 16);
+            // Align the visible button face, allowing for the native two-unit shadow.
+            _waypoint = Button("Show on Map", Side - 2, Actions, 136, OpenWaypoint);
+            _waypoint.Top += (ActionHeight - _waypoint.Height) / 2;
+            _waypoint.LeftMouseButtonPressed += (s, e) => _details.PressMap();
+            _copy = new AdventureLink(this, new Rectangle(_waypoint.Right + 14, Actions, 1, ActionHeight), "", () =>
             {
                 if (!CanCopy || !_details.Ready) return;
                 _copiedLink = Selected.Waypoint;
@@ -106,14 +116,18 @@ namespace AdventureGuide
         {
             base.PaintBeforeChildren(batch, bounds);
             if (_ink == null) return;
-            batch.DrawOnCtrl(this, _ink, new Rectangle(0, 40, Width, Height - 40),
+            batch.DrawOnCtrl(this, _ink, new Rectangle(0, HeaderHeight, Width, Height - HeaderHeight),
                 new Rectangle(384, 0, 640, 552), Color.White);
+            if (_waypoint.Visible)
+                batch.DrawOnCtrl(this, ContentService.Textures.Pixel,
+                    new Rectangle(ContentRegion.X + Side, ContentRegion.Y + Rule, Rail, 1),
+                    ContentService.Colors.ColonialWhite * .15f);
             if (!_steps[1].Visible) return;
             float ui = GameService.Graphics.UIScaleMultiplier;
             var font = PixelText.Font(16, ui);
             for (int i = 0; i < _steps.Length && _steps[i].Visible; i++)
             {
-                var rect = new Rectangle(ContentRegion.X + Side, ContentRegion.Y + _steps[i].Top, 22, 24);
+                var rect = new Rectangle(ContentRegion.X + Side, ContentRegion.Y + _steps[i].Top, StepIndent, StepHeight);
                 PixelText.Draw(batch, this, StepNumbers[i], font, PixelText.Rect(this, rect, ui),
                     AdventureArt.Secondary * _steps[i].Opacity, batchScale: ui);
             }
@@ -123,7 +137,7 @@ namespace AdventureGuide
 
         private void OpenWaypoint()
         {
-            if (Selected == null || !_details.Ready) return;
+            if (!_details.ReleaseMap() || Selected == null) return;
             if (_locator.Locate(_art.Rotation.Get(Selected.Id))) Hide();
             else ScreenNotification.ShowNotification("Can't show this waypoint here. Select its name to copy the chat link.",
                 ScreenNotification.NotificationType.Info, duration: 4);
@@ -140,6 +154,11 @@ namespace AdventureGuide
 
         protected override void OnOpening()
         {
+            // Reduce only the extra padding on short screens. Keep the covers and controls at full size.
+            int room = GameService.Graphics.SpriteScreen.Height - HeaderHeight - BodyHeight;
+            int padding = Math.Min(VerticalInset, Math.Max(Inset, room / 2));
+            Height = HeaderHeight + BodyHeight + 2 * padding;
+            ContentRegion = new Rectangle(Inset, HeaderHeight + padding, Rail + 2 * Side, BodyHeight);
             _locator.Cancel();
             _details.Select(null);
             SelectType(AdventureType.All);
@@ -211,7 +230,7 @@ namespace AdventureGuide
                 _steps[i].Opacity = opacity;
             // Leave the fixed action in place while its destination changes.
             _waypoint.Opacity = .72f + .28f * opacity;
-            _waypoint.Destination = _copy.Destination = _details.Ready ? _details.Displayed : null;
+            _copy.Destination = _details.Ready ? _details.Displayed : null;
         }
 
         private void BindDetails()
@@ -233,7 +252,8 @@ namespace AdventureGuide
             for (int i = 0; i < _steps.Length; i++)
             {
                 _steps[i].Visible = i < steps.Length;
-                _steps[i].Left = Side + (steps.Length > 1 ? 24 : 0);
+                _steps[i].Left = Side + (steps.Length > 1 ? StepIndent : 0);
+                _steps[i].Width = Side + Rail - _steps[i].Left;
                 _steps[i].Text = i < steps.Length ? steps[i] : "";
             }
         }
@@ -259,16 +279,28 @@ namespace AdventureGuide
             ResetPage();
         }
 
+        private static (bool Available, string Festival) ReadFestival()
+        {
+            var context = GameService.Contexts.GetContext<FestivalContext>();
+            if (context != null && context.TryGetActiveFestivals(out var result) == ContextAvailability.Available)
+                return (true, Festivals.FromNames(result.Value.Select(f => f.Name)));
+            return (false, null);
+        }
+
         protected override bool TickSource(DateTimeOffset now)
         {
             _locator.Tick();
-            _account.Tick(Visible, now);
-            var changed = _live.Tick(Visible, now);
-            long minute = now.ToUnixTimeSeconds() / 60;
-            if (!changed && _revision == _account.Revision && _minute == minute) return false;
+            _account.Tick(now);
+            bool changed = _live.Tick(now) || _revision != _account.Revision;
             _revision = _account.Revision;
-            _minute = minute;
-            return true;
+            if (_pages.Prepare(_account.Profile, CurrentMap, now, _live.Snapshot, _account.Vault))
+            {
+                _art.Prepare(_pages.Covers);
+                changed = true;
+            }
+            // Texture uploads stay on the game thread, one cover per idle tick.
+            if (!Visible) _art.WarmNext();
+            return changed;
         }
 
         protected override IEnumerable<Entry> Choices()
@@ -276,7 +308,7 @@ namespace AdventureGuide
             for (int i = 0; i < _types.Length; i++)
                 _types[i].Highlighted = _type == (AdventureType)i;
             var live = _live.Snapshot;
-            _art.Rotation = _type == AdventureType.Daily ? _account.Vault?.PrependTo(live) ?? live : live;
+            _art.Rotation = _type == AdventureType.Daily ? _pages.Daily : live;
             _types[0].BasicTooltipText = "Ongoing events appear first, followed by upcoming events.\n" +
                 "Happening Now uses estimated event durations.\n" + _live.ScheduleStatus + "\n" + _account.Status;
             _types[(int)AdventureType.Bosses].BasicTooltipText =
@@ -287,8 +319,13 @@ namespace AdventureGuide
             _types[(int)AdventureType.Festivals].BasicTooltipText = _live.Snapshot.Festival is string active
                 ? AdventurePlanner.HappeningNow + " • " + AdventureCatalog.ById[active].Title
                 : "Explore Tyria's festivals throughout the year.";
-            return AdventurePlanner.Rank(_account.Profile, CurrentMap, DateTimeOffset.UtcNow, _type, _art.Rotation)
-                .Select(trip => new Entry
+            var trips = _type switch
+            {
+                AdventureType.All => _pages.Opening,
+                AdventureType.Daily => _pages.Objectives,
+                _ => AdventurePlanner.Rank(_account.Profile, CurrentMap, DateTimeOffset.UtcNow, _type, live)
+            };
+            return trips.Select(trip => new Entry
                 {
                     Id = trip.Id, Title = trip.Title, Map = trip.Map, Waypoint = trip.Waypoint,
                     Hint = trip.Hint, Note = trip.Reason, Scheduled = trip.Scheduled, Metric = trip.Badge
@@ -298,6 +335,7 @@ namespace AdventureGuide
         protected override void DisposeControl()
         {
             _live.Dispose();
+            _feed.Dispose();
             _locator.Dispose();
             _art.Dispose();
             base.DisposeControl();

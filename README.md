@@ -47,14 +47,14 @@ Timers, public achievements and waypoints work without an API key. Blish HUD off
 | Account + Unlocks | Checks access to mounts used on routes. |
 | Account + Progression | Shows unfinished Vault dailies and tailors achievement tips. |
 
-The guide checks your Vault when authorized, then about once a minute while open. Completed objectives disappear when ArenaNet reports them, sometimes after a delay. Claim rewards in GW2. Account details stay in memory and clear when authorization changes. [Verify Vault progress](DAILY.md#verify-the-vault-in-game)
+The guide checks your Vault when authorized, then about once a minute while enabled. Other account filters normally refresh every three minutes. Completed objectives disappear when ArenaNet reports them, sometimes after a delay. Claim rewards in GW2. Account details stay in memory and clear when authorization changes. [Verify Vault progress](DAILY.md#verify-the-vault-in-game)
 
 <details>
 <summary>How schedules and public dailies update</summary>
 
 Of 74 event routes, 49 have fixed starts and 25 show **Start Time Varies** because they depend on map progress. At the scheduled start, world bosses and meta-events show **Happening Now**, newest start first. Once the estimated duration passes, the card counts down to the next occurrence. If you had that card selected, you keep your place in the row. Timing can vary by map instance.
 
-At startup and every six hours while open, the guide checks ArenaNet's boss roster and [68 GW2 Wiki schedules](TIMERS.md). Built-in times work offline. Public dailies refresh at startup, at UTC reset and every 30 minutes while open. Overdue checks run when you reopen the guide.
+At startup and about every six hours, the guide checks ArenaNet's boss roster and [68 GW2 Wiki schedules](TIMERS.md). Built-in times work offline. Public dailies refresh at startup, at UTC reset and every 30 minutes. The guide keeps checking while closed and prepares the first covers in **All** and **Daily** for your next visit.
 
 Tiers of the same fractal share a card. Active festivals appear in **All** as **Happening Now**, with their daily achievements in both **Festivals** and **Daily**.
 
@@ -64,7 +64,7 @@ See [data sources and artwork](SOURCES.md) for API requests, waypoint coordinate
 
 ## Build and install
 
-Once the public release is available, open **Module Repo** in Blish HUD, install **Quoxdoo's Next Adventure** and enable it under **Manage Modules**. Click the compass to start.
+Open **Module Repo** in Blish HUD, install **Quoxdoo's Next Adventure** and enable it under **Manage Modules**. Click the compass to start.
 
 ### Build from source
 

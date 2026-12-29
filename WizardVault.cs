@@ -83,7 +83,7 @@ namespace AdventureGuide
 
         internal VaultSync(Func<DateTime, CancellationToken, Task<WizardVault>> read) => _read = read;
 
-        internal bool Tick(bool visible, DateTimeOffset now)
+        internal bool Tick(DateTimeOffset now)
         {
             var day = now.UtcDateTime.Date;
             bool changed = _day != day;
@@ -103,7 +103,7 @@ namespace AdventureGuide
                 _next = now.AddMinutes(Failed ? 2 : 1);
                 changed = true;
             }
-            if (_pending == null && (visible || _next == default) && now >= _next)
+            if (_pending == null && now >= _next)
             {
                 _cancel = new CancellationTokenSource(TimeSpan.FromSeconds(15));
                 _pending = ReadAsync(day, _cancel.Token);

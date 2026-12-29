@@ -8,7 +8,7 @@ Grant **Account** and **Progression** to Quoxdoo's Next Adventure in Blish HUD. 
 
 [WizardVault.cs](WizardVault.cs) uses [your daily objectives](https://wiki.guildwars2.com/wiki/API%3A2/account/wizardsvault/daily). A card disappears when you reach its target or claim its reward. Even after you unlock the daily chest, any unfinished objectives remain visible. Claim rewards in GW2. Weekly and special objectives stay in the game.
 
-The guide checks once when authorized, then about every minute while open. ArenaNet's data can lag behind the game. During an outage, the guide keeps the last successful results in memory and retries after two minutes. It clears those results at UTC reset and when your Blish HUD authorization changes.
+The guide checks once when authorized, then about every minute while the module is enabled, even with the window closed. ArenaNet's data can lag behind the game. During an outage, the guide keeps the last successful results in memory and retries after two minutes. It clears those results at UTC reset and when your Blish HUD authorization changes.
 
 ## Public achievements
 
@@ -16,7 +16,7 @@ The module reads the [Daily group](https://api.guildwars2.com/v2/achievements/gr
 
 [AdventureRotation.cs](AdventureRotation.cs) mixes categories across the row. Multiple tiers of the same fractal share one card. Recommended fractal scales stay separate. When a [festival](FESTIVALS.md) is confirmed, its dailies appear in **Daily** and **Festivals**. Hover over the map name to see the achievement category, full name and requirement from the Hero panel.
 
-The module reads the public rotation at startup and normally checks every 30 minutes while open. If a refresh fails, matching results for the same day and festival remain available. At reset the old cards expire. The next refresh runs while the window is open or when you reopen it.
+The module reads the public rotation at startup and normally checks every 30 minutes in the background. If a refresh fails, matching results for the same day and festival remain available. At reset the old cards expire and a new request starts immediately.
 
 ## How a destination is chosen
 
@@ -30,7 +30,7 @@ The module reads the public rotation at startup and normally checks every 30 min
 ## Verify the Vault in game
 
 1. Compare **Daily** with the in-game Vault. Check a partially finished objective's count and Astral Acclaim.
-2. Finish an objective and leave its reward unclaimed. After the API updates, check that its card disappears and you can still claim the reward in GW2.
+2. Close the guide, finish an objective and leave its reward unclaimed. After the API updates and the next background check, reopen **Daily**. Verify the card has disappeared and you can still claim the reward in GW2.
 3. Check that the remaining objectives stay visible after you earn the daily chest. Once all are complete, the row should start with public achievements.
 4. With either permission unavailable, check that only public cards appear. When switching accounts, verify the previous account's cards disappear.
 

@@ -26,12 +26,16 @@ namespace AdventureGuide
         private readonly ContentsManager _content;
         internal AdventureRotation Rotation { get; set; } = AdventureRotation.Empty;
         private readonly Dictionary<string, Texture2D> _textures = new Dictionary<string, Texture2D>();
+        private readonly HashSet<string> _unused = new HashSet<string>();
+        private string[] _opening = Array.Empty<string>();
+        private int _next;
         private byte[] _pixels;
 
         internal AdventureArt(ContentsManager content) => _content = content;
 
         internal Texture2D Get(string path)
         {
+            _unused.Remove(path);
             if (_textures.TryGetValue(path, out var texture)) return texture;
             if (path.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase))
             {
@@ -46,6 +50,33 @@ namespace AdventureGuide
             }
             _textures.Add(path, texture);
             return texture;
+        }
+
+        // Limit speculative textures to the first visible row of All and Daily.
+        // A bound texture leaves _unused and stays in the normal shared cache.
+        internal void Prepare(string[] covers)
+        {
+            foreach (string path in _unused)
+            {
+                if (Array.IndexOf(covers, path) >= 0) continue;
+                _textures[path]?.Dispose();
+                _textures.Remove(path);
+            }
+            _unused.IntersectWith(covers);
+            _opening = covers;
+            _next = 0;
+        }
+
+        internal void WarmNext()
+        {
+            while (_next < _opening.Length)
+            {
+                string path = _opening[_next++];
+                if (_textures.ContainsKey(path)) continue;
+                Get(path);
+                _unused.Add(path);
+                break;
+            }
         }
 
         private Texture2D LoadPortrait(string path, System.IO.Stream stream)

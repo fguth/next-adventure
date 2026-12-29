@@ -8,6 +8,7 @@ namespace AdventureGuide
     {
         private const double FadeOutMs = 68, FadeInMs = 120;
         private string _target;
+        private string _pressedMap;
         private double _level = 1;
 
         internal string Displayed { get; private set; }
@@ -15,8 +16,19 @@ namespace AdventureGuide
         internal float Opacity => (float)(_level * _level * (3 - 2 * _level));
         internal bool Ready => Displayed != null && Displayed == _target && _level >= .35;
 
+        // A mouse press spanning a carousel change cannot open another route.
+        internal void PressMap() => _pressedMap = Ready ? Displayed : null;
+
+        internal bool ReleaseMap()
+        {
+            bool same = Ready && _pressedMap == Displayed;
+            _pressedMap = null;
+            return same;
+        }
+
         internal void Select(string id)
         {
+            if (_target != id) _pressedMap = null;
             _target = id;
             if (id == null || Displayed == null)
             {

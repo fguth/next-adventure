@@ -2,7 +2,7 @@
 
 The Shatterer is already fighting in Blazeridge Steppes. Drakkar starts in four minutes. **Quoxdoo's Next Adventure** shows you how long each fight takes and where to join.
 
-![The Shatterer in Blazeridge Steppes, with Drakkar and Great Jungle Wurm coming up.](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/in-game.png)
+![The Shatterer and Triple Trouble are underway. Drakkar starts in under four minutes.](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/in-game.png?v=1.3.14)
 
 ### Pick an adventure
 
@@ -10,7 +10,7 @@ Press **Ctrl+Shift+A** or click the compass. **All** puts ongoing world bosses a
 
 Browse **126 illustrated adventures** with the mouse wheel or arrows. Pick a cover to see the route, from jumping puzzles and festivals to roller beetle races.
 
-![Browsing Lakeside Loop, Ghostfire Run and Infernal Leap in the Races tab.](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/carousel.gif)
+![Browsing Lakeside Loop, Ghostfire Run and Infernal Leap in the Races tab.](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/carousel.gif?v=1.3.14)
 
 ### Find your way
 
@@ -22,9 +22,9 @@ Click, drag or scroll to take over the map. For just the marker, turn off **Cent
 
 Open **Daily** to see public achievements and the countdown to reset. With **Account** and **Progression**, your unfinished Wizard's Vault objectives appear first. Select one to see your progress and the Astral Acclaim reward.
 
-![Daily cards with sample Wizard's Vault progress and directions to Seitung Province.](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/daily.png)
+![Daily cards with sample Wizard's Vault progress and directions to Seitung Province.](https://raw.githubusercontent.com/fguth/next-adventure/main/Listing/daily.png?v=1.3.14)
 
-Completed objectives disappear when the GW2 API updates. Claim rewards in the Wizard's Vault.
+The guide checks for updates while the window is closed. Completed objectives disappear when the GW2 API updates. Claim rewards in the Wizard's Vault.
 
 ### First-time setup
 

@@ -1,6 +1,6 @@
 # Quoxdoo's Next Adventure data notes
 
-Version **1.3.11** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. When the window is open, it refreshes public daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. A refresh due while the window is closed runs when it reopens.
+Version **1.3.14** bundles 126 activities, their directions and starting waypoints. The module reads public data at startup and keeps it in memory. It refreshes public daily achievements at UTC reset and normally every 30 minutes. Boss and timer checks normally run every six hours. These checks continue in the background while the window is closed.
 
 | Data | Source and behavior |
 | --- | --- |
@@ -8,10 +8,12 @@ Version **1.3.11** bundles 126 activities, their directions and starting waypoin
 | [Expansion and Living World routes](METAS.md) | 74 additions include 49 timed activities and 25 that depend on map progress. Public instances and Convergences use the entrance map. |
 | [Start times](TIMERS.md) | The [GW2 Wiki timer data](https://wiki.guildwars2.com/wiki/Widget:Event_timer/data.json?action=raw) can refresh 68 schedules, covering 15 bosses and 53 other activities. Bundled times cover missing or unrecognized entries. |
 | [Daily achievements](DAILY.md) | ArenaNet supplies the rotating public categories and English objectives. Daily cards expire at 00:00 UTC. Fractal tiers for one encounter share a card. |
-| [Wizard's Vault](DAILY.md#personal-wizards-vault-objectives) | With Account and Progression, unfinished daily objectives lead the row. The guide checks once when authorized, then about every minute while open. |
+| [Wizard's Vault](DAILY.md#personal-wizards-vault-objectives) | With Account and Progression, unfinished daily objectives lead the row. The guide checks once when authorized, then about every minute. |
 | [Festivals](FESTIVALS.md) | The six festival guides stay available year-round. A confirmed festival also appears in **All**. Its public dailies appear in **Daily** and **Festivals**. |
 
 [AdventureFeed.cs](AdventureFeed.cs) reads public data without an API key. [AdventureLive.cs](AdventureLive.cs) schedules requests and retries. [AdventureRotation.cs](AdventureRotation.cs) keeps same-day results through a failed refresh and discards expired dailies.
+
+[AdventureRefresh.cs](AdventureRefresh.cs) refreshes authorized account filters every three minutes, retries incomplete reads after one minute and prepares the opening rows as maps, minutes or results change. While the guide is closed it prepares up to three covers each for **All** and **Daily**, one texture per update. Unused preloads expire when those covers leave the opening rows.
 
 ## Cover art
 
@@ -21,7 +23,7 @@ The carousel uses each 512 × 768 portrait at its original aspect ratio. Keep th
 
 [CoverEdges.cs](CoverEdges.cs) gives each portrait a lightly brushed edge. The module uses the cover path to keep the strokes consistent when an illustration reappears. It applies them once while loading the texture, so they move and scale with the artwork. The source JPEGs stay unchanged.
 
-The text shadow, panel background, clock, arrows, location pin, copy icon and waypoint button share [one texture](ref/card.png).
+The title bar uses a [compass](ref/emblem.png). **Show on Map** uses the standard Blish HUD button. The text shadow, panel background, clock, arrows, location pin and copy icon share [one texture](ref/card.png).
 
 ## Identifiers
 
